@@ -1,7 +1,8 @@
 import enum
-from sqlalchemy import Column, DateTime, String, Boolean, Enum, func, Integer, Date, JSON, ForeignKey, Table
+from sqlalchemy import Column, DateTime, String, Boolean, Enum, func, Integer, Date, JSON, ForeignKey, Table, Text
 from datetime import datetime
 import uuid
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 
 from src.database.base import Base
@@ -71,6 +72,7 @@ class Application(BaseAbstractModel):
     answer = relationship("ApplicationAnswer", back_populates="application")
     relative = relationship("ApplicationRelative", back_populates="application")
     attachment = relationship("ApplicationAttachment", back_populates="application")
+    generate_documents = relationship("GenerateDocument", back_populates="application")
 
     def set_status(self, status: ApplicationStatusEnum | str) -> None:
         """
@@ -336,3 +338,20 @@ class ApplicationSpeaker(BaseAbstractModel):
     actual_speaker = Column(Boolean, nullable=True, default=False)
 
     application = relationship("Application", back_populates="speaker")
+
+
+class TemplateTypeEnum(enum.Enum):
+    """ Типы шаблона """
+    application_template = "application_template"
+
+
+class GenerateDocument(BaseAbstractModel):
+    __tablename__ = "generate_document"
+
+    uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
+    template_type = Column(Enum(TemplateTypeEnum), nullable=True)
+    data = Column(JSONB, nullable=True)  # сохраняем исходные данные (JSON)
+    final_html = Column(Text, nullable=True)  # готовый документ
+
+    application_uuid = Column(String(255), ForeignKey("application.uuid"), nullable=True)
+    application = relationship("Application", back_populates="generate_documents")

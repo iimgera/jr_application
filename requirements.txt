@@ -29,3 +29,5 @@ python-multipart==0.0.19     # For testing file uploads
 requests==2.32.4             # For testing HTTP requests
 
 pytz==2024.2                 # For timezone support
+
+jinja2==3.1.6                # For generate and render temlpates

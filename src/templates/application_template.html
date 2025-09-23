@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Заявление</title>
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+            margin: 50px;
+            font-size: 14pt;
+            line-height: 1.5;
+        }
+        .header {
+            text-align: right;
+        }
+        .from {
+            text-align: right;
+            margin-top: 20px;
+        }
+        .center-title {
+            text-align: center;
+            font-weight: bold;
+            margin: 30px 0 15px 0;
+            font-size: 16pt;
+        }
+        .content {
+            margin-top: 20px;
+        }
+        .bold {
+            font-weight: bold;
+        }
+        .footer {
+            text-align: right;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        В Совет по делам Правосудия <br>
+        Кыргызской Республики
+    </div>
+
+    <div class="from">
+        от {{ fio }}
+    </div>
+
+    <div style="text-align: center; margin-top: 20px;">
+        от кандидата на участие в конкурсе на<br>
+        должность судьи Кыргызской Республики
+    </div>
+
+    <div class="center-title">
+        Заявление
+    </div>
+
+    <div class="content">
+        Прошу принять мои документы для участия в конкурсе на резерв судей {{ date }}
+    </div>
+
+    <div class="content">
+        <p><span class="bold">Домашний адрес:</span> {{ address }}</p>
+        <p><span class="bold">Домашний телефон:</span> {{ home_phone }}</p>
+        <p><span class="bold">Рабочий телефон:</span> {{ work_phone }}</p>
+        <p><span class="bold">e-mail:</span> {{ email }}</p>
+        <p><span class="bold">Контактное лицо и его номер телефона:</span> {{ contact_person }} – {{ contact_relation }}, {{ contact_phone }}</p>
+        <p><span class="bold">Предпочитаемый язык для прохождения конкурсного отбора:</span> {{ preferred_language }}</p>
+    </div>
+
+    <div class="footer">
+        Дата: {{ date }}
+    </div>
+
+</body>
+</html>
