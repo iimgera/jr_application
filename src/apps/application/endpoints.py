@@ -6,9 +6,10 @@ from src.apps.application.change_status_service import ChangeStatusService
 from src.apps.application.models import ApplicationStatusEnum, TemplateTypeEnum
 from src.apps.application.schemas import ApplicationResponse, ApplicationUpdate
 from src.apps.application.schemas import ApplicationCreate
-from src.apps.application.application_service import ApplicationService, GenerateDocService
+from src.apps.application.application_service import ApplicationService
 from src.dependencies.database import get_db
 from src.services.pagination import PageSchema
+from src.services.rbac import rbac
 from src.services.reference import ReferenceService
 
 router = APIRouter()
@@ -37,7 +38,7 @@ async def list_statuses():
     return await ReferenceService.get_status(1)
 
 
-# change_status
+# change_status public
 @router.post("/public/applications/{application_uuid}/{status}", tags=["Public API"])
 async def sent_for_review_application(
         application_uuid: str,
@@ -48,12 +49,13 @@ async def sent_for_review_application(
     return await service.change_status(application_uuid, status)
 
 
-@router.post("/public/generate_doc", tags=["Public API"])
-async def generate_document(
-        template_type: TemplateTypeEnum,
-        data: dict,
-        db: AsyncSession = Depends(get_db)
+# change_status private
+@router.get("/private/applications/{application_uuid}/{status}", tags=["Private API"])
+async def get_application(
+        application_uuid: str,
+        status: ApplicationStatusEnum,
+        db: AsyncSession = Depends(get_db),
+        user_data: dict = Depends(rbac("reference_view")),
 ):
-    service = GenerateDocService(db)
-    html = await service.generate_document(template_type, data)
-    return HTMLResponse(content=html, status_code=200)
+    service = ChangeStatusService(db)
+    return await service.change_status(application_uuid, status)

@@ -1,15 +1,10 @@
 import random
-
 from fastapi import HTTPException
 from sqlalchemy import or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-
-from src.apps.application.models import Application, ApplicationStatusEnum, ApplicationHistory, GenerateDocument, \
-    TemplateTypeEnum
+from src.apps.application.models import Application, ApplicationStatusEnum, ApplicationHistory
 from src.apps.application.schemas import ApplicationCreate, ApplicationUpdate
-from src.apps.application.utils import TEMPLATE_MAP, env
-from fastapi.responses import HTMLResponse
 from src.services.pagination import PaginationService
 
 
@@ -81,27 +76,3 @@ class ApplicationService:
             raise HTTPException(status_code=409, detail=str(e))
 
         return update_application
-
-
-class GenerateDocService:
-    def __init__(self, db: AsyncSession):
-        self.db = db
-
-    async def generate_document(self, template_type: TemplateTypeEnum, data: dict):
-        if template_type not in TEMPLATE_MAP:
-            raise HTTPException(status_code=404, detail="Template not found")
-
-        template_name = TEMPLATE_MAP[template_type]
-        template = env.get_template(template_name)
-        rendered_html = template.render(data)
-
-        generate_doc = GenerateDocument(
-            template_type=template_type,
-            data=data,
-            final_html=rendered_html
-        )
-        self.db.add(generate_doc)
-        await self.db.commit()
-        await self.db.refresh(generate_doc)
-
-        return rendered_html
