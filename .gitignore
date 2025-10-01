@@ -39,7 +39,6 @@ logs/
 
 # Docker related files
 docker-compose.override.yml
-docker-compose.yml
 *.env
 
 # MacOS specific files
