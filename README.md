@@ -12,12 +12,9 @@ Database
     create database example_db character set utf8 collate utf8_unicode_ci;
     
     #postgres
-    CREATE DATABASE "judge-reserve-application"
+    CREATE DATABASE "judge-reserve-user-service"
     WITH OWNER "root"
-    ENCODING 'UTF8'
-    LC_COLLATE = 'en_US.UTF-8'
-    LC_CTYPE = 'en_US.UTF-8'
-    TEMPLATE template0;
+
 
 postgres sql setting
 
@@ -32,17 +29,6 @@ postgres sql setting
     ALTER DATABASE djangodb OWNER TO new_user;
     if you run project with docker so change env file DISTRIBUTOR_DB_HOST=db else DISTRIBUTOR_DB_HOST=localhost
 
-Django
-
-    pip3 freeze > requirements.txt.
-    pip3 install -r requirements.txt
-    python3 manage.py makemigrations
-    python manage.py migrate
-
-Run the collectstatic management command:
-
-    python manage.py collectstatic
-
 Start a Redis server on port 6379, run the following command:
 
     docker run -p 6379:6379 -d redis:5
@@ -56,32 +42,6 @@ Run celery command:
 
     celery -A back worker -B -l info --concurrency=4
 
-Run telegram bot
-
-    python -m app.telegram_bot.bot
-
-Run test certificate certbot
-
-    docker-compose run --rm --entrypoint certbot certbot certonly \
-      --dry-run \
-      --webroot \
-      --webroot-path /var/www/certbot \
-      -d example.kg -d www.example.kg -d api.example.kg
-
-Run generate certificate certbot
-
-    docker-compose run --rm --entrypoint certbot certbot certonly \
-      --webroot \
-      --webroot-path /var/www/certbot \
-      -d example.kg -d www.example.kg -d api.example.kg
-
-Run renew certificate certbot
-
-        docker-compose run --rm --entrypoint certbot certbot renew
-
-Run certificate certbot list
-
-        docker-compose exec certbot certbot certificates
 
 Run cron job
 
@@ -91,8 +51,6 @@ Run cron job
     0 0 1 * * cd /docker/letsencrypt-docker-nginx/src/production/project_name && docker-compose run --rm certbot certbot renew --force-renewal >> /var/log/letsencrypt-renew.log 2>&1
 
 Alembic
-
-    alembic init alembic
 
     alembic revision --autogenerate -m "some message"
     alembic upgrade head
@@ -104,3 +62,6 @@ Alembic
     alembic merge <revision1> <revision2> -m "merge message"
     alembic stamp head
 
+FastAPI
+
+    uvicorn main:app --host 0.0.0.0 --port 8001 --reload
