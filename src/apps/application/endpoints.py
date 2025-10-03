@@ -59,3 +59,7 @@ async def get_application(
 ):
     service = ChangeStatusService(db)
     return await service.change_status(application_uuid, status)
+
+@router.get("test", tags=["Private API"])
+async def test():
+    return HTMLResponse(content="test", status_code=200)
