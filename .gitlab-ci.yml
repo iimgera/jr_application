@@ -13,9 +13,7 @@ deploy-job:
     - master
   script:
     - echo "Deploying..."
-    - rsync -av --delete --no-owner --no-group \
-      --exclude='.env' --exclude='.git' \
-      $CI_PROJECT_DIR/ /var/www/judge_reserve_application/
+    - rsync -av --delete --no-owner --no-group --exclude='.env' --exclude='.git' $CI_PROJECT_DIR/ /var/www/judge_reserve_application/
     - cd /var/www/judge_reserve_application
     - docker compose up -d --build
     - echo "Deploy finished!"
