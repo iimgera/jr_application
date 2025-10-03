@@ -1,4 +1,6 @@
-from pydantic import BaseModel
+from typing import Dict, Any
+
+from pydantic import BaseModel, Field
 
 from src.apps.application.models import TemplateTypeEnum
 
@@ -13,4 +15,12 @@ class GenerateDocumentResponse(BaseModel):
 
 class GenerateDocumentRequest(BaseModel):
     template_type: TemplateTypeEnum
-    data: dict
+    data: Dict[str, Any] = Field(default_factory=dict, example={})
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "template_type": "application_template",
+                "data": {}
+            }
+        }
