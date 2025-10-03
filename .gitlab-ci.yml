@@ -1,19 +1,8 @@
 stages:
-  - build
   - deploy
 
 variables:
   PROJECT_DIR: "/var/www/judge_reserve_application/"
-
-# Сборка образа
-build-job:
-  stage: build
-  tags:
-    - deploy
-  script:
-    - echo "Building Docker image..."
-    - docker build -t judge_reserve_application:latest .
-    - echo "Build finished!"
 
 # Деплой
 deploy-job:
@@ -26,6 +15,5 @@ deploy-job:
     - echo "Deploying..."
     - rsync -av --delete --exclude='.env' $CI_PROJECT_DIR/ /var/www/judge_reserve_application/
     - cd /var/www/judge_reserve_application
-    - docker compose down || true
     - docker compose up -d --build
     - echo "Deploy finished!"

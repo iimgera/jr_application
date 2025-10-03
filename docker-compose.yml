@@ -1,12 +1,4 @@
 services:
-  migrate:
-    build: .
-    container_name: judge_reserve_application_migrate
-    env_file:
-      - .env
-    command: alembic upgrade head
-    restart: "no"
-
   api:
     build: .
     container_name: judge_reserve_application
