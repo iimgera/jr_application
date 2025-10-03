@@ -25,4 +25,4 @@ class GenerateDocService:
         await self.db.commit()
         await self.db.refresh(generate_doc)
 
-        return rendered_html
+        return generate_doc

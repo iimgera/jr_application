@@ -1,18 +1,42 @@
-from fastapi import Depends
+import hashlib
+
+from fastapi import Depends, APIRouter, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
 from starlette.responses import HTMLResponse
-from src.apps.application.endpoints import router
-from src.apps.application.models import TemplateTypeEnum
+from src.apps.application.models import TemplateTypeEnum, GenerateDocument
 from src.apps.generate_document.generate_document_service import GenerateDocService
+from src.apps.generate_document.schema import GenerateDocumentResponse, GenerateDocumentRequest
 from src.dependencies.database import get_db
 
 
-@router.post("/public/generate_document", tags=["Public API"])
+generate_doc_router = APIRouter()
+
+@generate_doc_router.post("/public/generate_document", response_model=GenerateDocumentResponse, tags=["Public API"])
 async def generate_document(
-        template_type: TemplateTypeEnum,
-        data: dict,
+        request: GenerateDocumentRequest,
         db: AsyncSession = Depends(get_db)
 ):
     service = GenerateDocService(db)
-    html = await service.generate_document(template_type, data)
-    return HTMLResponse(content=html, status_code=200)
+    generate_doc = await service.generate_document(
+        request.template_type,
+        request.data)
+    return generate_doc
+
+
+@generate_doc_router.get("/public/generate_document/hash", tags=["Public API"])
+async def generate_document_hash(
+        uuid: str,
+        db: AsyncSession = Depends(get_db)
+):
+    result = await db.execute(select(GenerateDocument).where(GenerateDocument.uuid == uuid))
+    document = result.scalars().first()
+    if not document:
+        raise HTTPException(status_code=404, detail="Document not found")
+    if not document.final_html:
+        raise HTTPException(status_code=400, detail="Document HTML is empty")
+
+    html_bytes = document.final_html.encode("utf-8")
+    hash_hex = hashlib.sha256(html_bytes).hexdigest()
+
+    return {"uuid": uuid, "hash": hash_hex}
