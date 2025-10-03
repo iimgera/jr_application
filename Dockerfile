@@ -22,8 +22,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Код
 COPY . .
 
-# Uvicorn слушает на 0.0.0.0
-EXPOSE 8004
-
-# Запуск: сначала миграции, потом сервер
-CMD alembic upgrade head && uvicorn src.main:app --host 0.0.0.0 --port 8004
+## Uvicorn слушает на 0.0.0.0
+#EXPOSE 8004
+#
+## Запуск: сначала миграции, потом сервер
+#CMD alembic upgrade head && uvicorn src.main:app --host 0.0.0.0 --port 8004
