@@ -10,7 +10,7 @@ deploy-job:
   tags:
     - deploy
   only:
-    - main
+    - master
   script:
     - echo "Deploying..."
     - rsync -av --delete --exclude='.env' $CI_PROJECT_DIR/ /var/www/judge_reserve_application/
