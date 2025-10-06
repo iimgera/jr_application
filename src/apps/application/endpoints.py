@@ -33,6 +33,7 @@ async def update_application(application_uuid: str, application: ApplicationUpda
     return await service.update_application(application_uuid, application)
 
 
+# Change status application Public API
 @router.post("/public/applications/{application_uuid}/sent_for_review", tags=["Public API"])
 async def sent_for_review_application(
         application_uuid: str,
@@ -43,7 +44,8 @@ async def sent_for_review_application(
     return await service.change_status(application_uuid, ApplicationStatusEnum.sent_for_review)
 
 
-@router.post("/public/applications/{application_uuid}/accepted_for_consideration", tags=["Public API"])
+# Change status application Private API
+@router.post("/private/applications/{application_uuid}/accepted_for_consideration", tags=["Private API"])
 async def accepted_for_consideration_application(
         application_uuid: str,
         db: AsyncSession = Depends(get_db),
@@ -53,7 +55,8 @@ async def accepted_for_consideration_application(
     return await service.change_status(application_uuid, ApplicationStatusEnum.accepted_for_consideration)
 
 
-@router.post("/public/applications/{application_uuid}/rework_required", tags=["Public API"])
+# Change status application Private API
+@router.post("/private/applications/{application_uuid}/rework_required", tags=["Private API"])
 async def rework_required_application(
         application_uuid: str,
         db: AsyncSession = Depends(get_db),
@@ -63,7 +66,8 @@ async def rework_required_application(
     return await service.change_status(application_uuid, ApplicationStatusEnum.rework_required)
 
 
-@router.post("/public/applications/{application_uuid}/rejected", tags=["Public API"])
+# Change status application Private API
+@router.post("/private/applications/{application_uuid}/rejected", tags=["Private API"])
 async def rejected_application(
         application_uuid: str,
         db: AsyncSession = Depends(get_db),
@@ -73,7 +77,8 @@ async def rejected_application(
     return await service.change_status(application_uuid, ApplicationStatusEnum.rejected)
 
 
-@router.post("/public/applications/{application_uuid}/admitted_to_test", tags=["Public API"])
+# Change status application Private API
+@router.post("/private/applications/{application_uuid}/admitted_to_test", tags=["Private API"])
 async def admitted_to_test_application(
         application_uuid: str,
         db: AsyncSession = Depends(get_db),
