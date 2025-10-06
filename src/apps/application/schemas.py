@@ -6,6 +6,7 @@ class ApplicationBaseSchema(BaseModel):
     submission_datetime: datetime
     language: str
     competition_id: int
+    status: str
 
     class Config:
         from_attributes = True

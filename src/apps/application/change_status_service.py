@@ -1,3 +1,4 @@
+from typing import Type
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.apps.application.models import Application, ApplicationHistory, ApplicationStatusEnum
 from src.apps.application.status_transitions import ALLOWED_TRANSITIONS
@@ -8,7 +9,7 @@ class ChangeStatusService:
         self.db = db
         self.transitions = ALLOWED_TRANSITIONS
 
-    async def change_status(self, application_uuid: str, new_status: ApplicationStatusEnum) -> Application:
+    async def change_status(self, application_uuid: str, new_status: ApplicationStatusEnum) -> Type[Application]:
         """ Изменяет статус заявки """
         application = await self.db.get(Application, application_uuid)
         if not application:

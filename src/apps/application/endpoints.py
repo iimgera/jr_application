@@ -33,24 +33,51 @@ async def update_application(application_uuid: str, application: ApplicationUpda
     return await service.update_application(application_uuid, application)
 
 
-# change_status public
-@router.post("/public/applications/{application_uuid}/{status}", tags=["Public API"])
+@router.post("/public/applications/{application_uuid}/sent_for_review", tags=["Public API"])
 async def sent_for_review_application(
         application_uuid: str,
-        status: ApplicationStatusEnum,
-        db: AsyncSession = Depends(get_db)
-):
-    service = ChangeStatusService(db)
-    return await service.change_status(application_uuid, status)
-
-
-# change_status private
-@router.get("/private/applications/{application_uuid}/{status}", tags=["Private API"])
-async def get_application(
-        application_uuid: str,
-        status: ApplicationStatusEnum,
         db: AsyncSession = Depends(get_db),
-        user_data: dict = Depends(rbac("reference_view")),
+        # user_data: dict = Depends(rbac("reference_view")),
 ):
     service = ChangeStatusService(db)
-    return await service.change_status(application_uuid, status)
+    return await service.change_status(application_uuid, ApplicationStatusEnum.sent_for_review)
+
+
+@router.post("/public/applications/{application_uuid}/accepted_for_consideration", tags=["Public API"])
+async def accepted_for_consideration_application(
+        application_uuid: str,
+        db: AsyncSession = Depends(get_db),
+        # user_data: dict = Depends(rbac("reference_view")),
+):
+    service = ChangeStatusService(db)
+    return await service.change_status(application_uuid, ApplicationStatusEnum.accepted_for_consideration)
+
+
+@router.post("/public/applications/{application_uuid}/rework_required", tags=["Public API"])
+async def rework_required_application(
+        application_uuid: str,
+        db: AsyncSession = Depends(get_db),
+        # user_data: dict = Depends(rbac("reference_view")),
+):
+    service = ChangeStatusService(db)
+    return await service.change_status(application_uuid, ApplicationStatusEnum.rework_required)
+
+
+@router.post("/public/applications/{application_uuid}/rejected", tags=["Public API"])
+async def rejected_application(
+        application_uuid: str,
+        db: AsyncSession = Depends(get_db),
+        # user_data: dict = Depends(rbac("reference_view")),
+):
+    service = ChangeStatusService(db)
+    return await service.change_status(application_uuid, ApplicationStatusEnum.rejected)
+
+
+@router.post("/public/applications/{application_uuid}/admitted_to_test", tags=["Public API"])
+async def admitted_to_test_application(
+        application_uuid: str,
+        db: AsyncSession = Depends(get_db),
+        # user_data: dict = Depends(rbac("reference_view")),
+):
+    service = ChangeStatusService(db)
+    return await service.change_status(application_uuid, ApplicationStatusEnum.admitted_to_test)
