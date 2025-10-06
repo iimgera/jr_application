@@ -27,8 +27,3 @@ app.add_middleware(
     allow_methods=["*"],    # Allows all HTTP methods
     allow_headers=["*"],    # Allows all headers
 )
-
-
-@app.get("/")
-async def root():
-    return {"message": "Hello, FastAPI with PostgreSQL, JWT, and API Versioning!"}

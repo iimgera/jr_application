@@ -33,11 +33,6 @@ async def update_application(application_uuid: str, application: ApplicationUpda
     return await service.update_application(application_uuid, application)
 
 
-@router.get("/statuses")
-async def list_statuses():
-    return await ReferenceService.get_status(1)
-
-
 # change_status public
 @router.post("/public/applications/{application_uuid}/{status}", tags=["Public API"])
 async def sent_for_review_application(
