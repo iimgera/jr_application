@@ -5,8 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from starlette.responses import HTMLResponse
 from src.apps.application.models import TemplateTypeEnum, GenerateDocument
-from src.apps.generate_document.generate_document_service import GenerateDocService
-from src.apps.generate_document.schema import GenerateDocumentResponse, GenerateDocumentRequest
+from src.apps.generate_document.generate_document_service import GenerateDocumentService, SignedDocumentService
+from src.apps.generate_document.schema import GenerateDocumentResponse, GenerateDocumentRequest, CreateSignedDocumentSchema
 from src.dependencies.database import get_db
 
 
@@ -17,7 +17,7 @@ async def generate_document(
         request: GenerateDocumentRequest,
         db: AsyncSession = Depends(get_db)
 ):
-    service = GenerateDocService(db)
+    service = GenerateDocumentService(db)
     generate_doc = await service.generate_document(
         request.template_type,
         request.data)
@@ -40,3 +40,9 @@ async def generate_document_hash(
     hash_hex = hashlib.sha256(html_bytes).hexdigest()
 
     return {"uuid": uuid, "hash": hash_hex}
+
+
+@generate_doc_router.post("/private/create_signed_document", tags=["Private API"])
+async def create_signed_document(request: CreateSignedDocumentSchema, db: AsyncSession = Depends(get_db)):
+    service = SignedDocumentService(db)
+    return await service.create_signed_document(request)

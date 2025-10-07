@@ -125,15 +125,15 @@ class ApplicationPaper(BaseAbstractModel):
     application = relationship("Application", back_populates="paper")
 
 
-class SignedDocument(BaseAbstractModel):
-    __tablename__ = "signed_document"
-
-    uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
-    application_uuid = Column(String(255), ForeignKey("application.uuid"), nullable=False)
-    model_type = Column(String(255), nullable=True)  # ?
-    object_id = Column(Integer, nullable=True)
-
-    application = relationship("Application", back_populates="signed_document")
+# class SignedDocument(BaseAbstractModel):
+#     __tablename__ = "signed_document"
+#
+#     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
+#     application_uuid = Column(String(255), ForeignKey("application.uuid"), nullable=False)
+#     model_type = Column(String(255), nullable=True)  # ?
+#     object_id = Column(Integer, nullable=True)
+#
+#     application = relationship("Application", back_populates="signed_document")
 
 
 class ApplicationApplicant(BaseAbstractModel):
@@ -158,6 +158,7 @@ class ApplicationApplicant(BaseAbstractModel):
     additional_phone = Column(String(20), nullable=True)
 
     application = relationship("Application", back_populates="applicant")
+    signed_documents = relationship("SignedDocument", back_populates="application_applicant")
 
 
 class ApplicationEducation(BaseAbstractModel):
@@ -355,3 +356,21 @@ class GenerateDocument(BaseAbstractModel):
 
     application_uuid = Column(String(255), ForeignKey("application.uuid"), nullable=True)
     application = relationship("Application", back_populates="generate_documents")
+    signed_document = relationship("SignedDocument", back_populates="generate_document", uselist=False)
+
+
+class SignedDocument(BaseAbstractModel):
+    __tablename__ = "signed_document"
+
+    uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
+    signed_date = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=True)
+    pin = Column(String(14), nullable=True)
+    timestamp = Column(String(255), nullable=True)
+    sign_from_eds = Column(Text, nullable=True)
+    eds_signed_data = Column(JSONB, nullable=True)
+
+    user_uuid = Column(String(255), ForeignKey("application_applicant.uuid"), nullable=True)
+    user = relationship("ApplicationApplicant", back_populates="signed_documents")
+
+    generate_document_uuid = Column(String(255), ForeignKey("generate_document.uuid"), nullable=False, unique=True)
+    generate_document = relationship("GenerateDocument", back_populates="signed_document")

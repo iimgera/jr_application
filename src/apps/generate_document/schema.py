@@ -24,3 +24,8 @@ class GenerateDocumentRequest(BaseModel):
                 "data": {}
             }
         }
+
+
+class CreateSignedDocumentSchema(BaseModel):
+    uuid: str
+    signed_data: dict
