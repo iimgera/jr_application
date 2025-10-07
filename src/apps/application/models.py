@@ -158,7 +158,7 @@ class ApplicationApplicant(BaseAbstractModel):
     additional_phone = Column(String(20), nullable=True)
 
     application = relationship("Application", back_populates="applicant")
-    signed_documents = relationship("SignedDocument", back_populates="application_applicant")
+    signed_documents = relationship("SignedDocument", back_populates="user")
 
 
 class ApplicationEducation(BaseAbstractModel):
