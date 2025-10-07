@@ -46,7 +46,7 @@ class SignedDocumentService:
             sign_from_eds=request.signed_data.get("sign"),
             eds_signed_data=request.signed_data,
             generate_document_uuid=generate_doc.uuid,
-            user_uuid="..."  # при необходимости — определить из токена или контекста
+            # user_uuid="..."  # при необходимости — определить из токена или контекста
         )
 
         self.db.add(signed_doc)
