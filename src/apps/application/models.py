@@ -66,7 +66,7 @@ class Application(BaseAbstractModel):
     certificate = relationship("ApplicationCertificate", back_populates="application")
     academic_degree = relationship("ApplicationAcademicDegree", back_populates="application")
     applicant = relationship("ApplicationApplicant", back_populates="application")
-    signed_document = relationship("SignedDocument", back_populates="application")
+    # signed_document = relationship("SignedDocument", back_populates="application")
     property = relationship("ApplicationProperty", back_populates="application")
     question = relationship("ApplicationQuestion", back_populates="application")
     answer = relationship("ApplicationAnswer", back_populates="application")

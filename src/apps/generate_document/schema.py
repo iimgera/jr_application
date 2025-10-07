@@ -28,4 +28,12 @@ class GenerateDocumentRequest(BaseModel):
 
 class CreateSignedDocumentSchema(BaseModel):
     uuid: str
-    signed_data: dict
+    signed_data: Dict[str, Any] = Field(default_factory=dict, example={})
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "uuid": "string",
+                "data": {}
+            }
+        }
