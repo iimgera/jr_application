@@ -358,6 +358,15 @@ class GenerateDocument(BaseAbstractModel):
     application = relationship("Application", back_populates="generate_documents")
     signed_document = relationship("SignedDocument", back_populates="generate_document", uselist=False)
 
+    @property
+    def sign(self):
+        if not self.signed_document:
+            return None
+        return {
+            "created_at": self.signed_document.created_at,
+            "common_name": self.signed_document.eds_signed_data.get("cert_info_response", {}).get("commonName")
+        }
+
 
 class SignedDocument(BaseAbstractModel):
     __tablename__ = "signed_document"

@@ -41,8 +41,8 @@ class SignedDocumentService:
 
         signed_doc = SignedDocument(
             signed_date=datetime.utcnow(),
-            pin=request.signed_data.get("account_auth_response", {}).get("personIdnp"),
-            timestamp=request.signed_data.get("timestamp"),
+            pin=str(request.signed_data.get("account_auth_response", {}).get("personIdnp")),
+            timestamp=str(request.signed_data.get("timestamp")),
             sign_from_eds=request.signed_data.get("sign"),
             eds_signed_data=request.signed_data,
             generate_document_uuid=generate_doc.uuid,

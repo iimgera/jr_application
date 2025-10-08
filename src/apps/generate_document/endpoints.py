@@ -3,6 +3,7 @@ import hashlib
 from fastapi import Depends, APIRouter, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy.orm import selectinload
 from starlette.responses import HTMLResponse
 from src.apps.application.models import TemplateTypeEnum, GenerateDocument
 from src.apps.generate_document.generate_document_service import GenerateDocumentService, SignedDocumentService
@@ -46,3 +47,20 @@ async def generate_document_hash(
 async def create_signed_document(request: CreateSignedDocumentSchema, db: AsyncSession = Depends(get_db)):
     service = SignedDocumentService(db)
     return await service.create_signed_document(request)
+
+
+@generate_doc_router.get("/public/get_generated_document_sign/{uuid}", response_model=dict)
+async def get_generated_document_sign(uuid: str, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(
+        select(GenerateDocument)
+        .where(GenerateDocument.uuid == uuid)
+        .options(selectinload(GenerateDocument.signed_document)))
+    doc: GenerateDocument = result.scalar_one_or_none()
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found")
+    response = {
+        "uuid": doc.uuid,
+        "template_type": doc.template_type.name,
+        "sign": doc.sign
+    }
+    return response
