@@ -5,21 +5,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from starlette.responses import HTMLResponse
-from src.apps.application.models import TemplateTypeEnum, GenerateDocument
+from src.apps.application.models import TemplateTypeEnum, GeneratedDocument
 from src.apps.generate_document.generate_document_service import GenerateDocumentService, SignedDocumentService
-from src.apps.generate_document.schema import GenerateDocumentResponse, GenerateDocumentRequest, CreateSignedDocumentSchema
+from src.apps.generate_document.schema import GeneratedDocumentResponse, GeneratedDocumentRequest, CreateSignedDocumentSchema
 from src.dependencies.database import get_db
 
 
 generate_doc_router = APIRouter()
 
-@generate_doc_router.post("/public/generate_document", response_model=GenerateDocumentResponse, tags=["Public API"])
+@generate_doc_router.post("/public/generate_document", response_model=GeneratedDocumentResponse, tags=["Public API"])
 async def generate_document(
-        request: GenerateDocumentRequest,
+        request: GeneratedDocumentRequest,
         db: AsyncSession = Depends(get_db)
 ):
     service = GenerateDocumentService(db)
     generate_doc = await service.generate_document(
+        request.application_uuid,
         request.template_type,
         request.data)
     return generate_doc
@@ -30,7 +31,7 @@ async def generate_document_hash(
         uuid: str,
         db: AsyncSession = Depends(get_db)
 ):
-    result = await db.execute(select(GenerateDocument).where(GenerateDocument.uuid == uuid))
+    result = await db.execute(select(GeneratedDocument).where(GeneratedDocument.uuid == uuid))
     document = result.scalars().first()
     if not document:
         raise HTTPException(status_code=404, detail="Document not found")
@@ -49,13 +50,13 @@ async def create_signed_document(request: CreateSignedDocumentSchema, db: AsyncS
     return await service.create_signed_document(request)
 
 
-@generate_doc_router.get("/public/get_generated_document_sign/{uuid}", response_model=dict)
+@generate_doc_router.get("/public/get_generated_document_sign/{uuid}", response_model=dict, tags=["Public API"])
 async def get_generated_document_sign(uuid: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(
-        select(GenerateDocument)
-        .where(GenerateDocument.uuid == uuid)
-        .options(selectinload(GenerateDocument.signed_document)))
-    doc: GenerateDocument = result.scalar_one_or_none()
+        select(GeneratedDocument)
+        .where(GeneratedDocument.uuid == uuid)
+        .options(selectinload(GeneratedDocument.signed_document)))
+    doc: GeneratedDocument = result.scalar_one_or_none()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
     response = {

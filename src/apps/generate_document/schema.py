@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from src.apps.application.models import TemplateTypeEnum
 
 
-class GenerateDocumentResponse(BaseModel):
+class GeneratedDocumentResponse(BaseModel):
     uuid: str
     final_html: str
 
@@ -13,14 +13,16 @@ class GenerateDocumentResponse(BaseModel):
         model_config = {"from_attributes": True}
 
 
-class GenerateDocumentRequest(BaseModel):
+class GeneratedDocumentRequest(BaseModel):
+    application_uuid: str
     template_type: TemplateTypeEnum
     data: Dict[str, Any] = Field(default_factory=dict, example={})
 
     class Config:
         json_schema_extra = {
             "example": {
-                "template_type": "application_template",
+                "application_uuid": "string",
+                "template_type": "string",
                 "data": {}
             }
         }

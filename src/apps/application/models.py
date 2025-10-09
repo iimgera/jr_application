@@ -1,5 +1,6 @@
 import enum
-from sqlalchemy import Column, DateTime, String, Boolean, Enum, func, Integer, Date, JSON, ForeignKey, Table, Text
+from sqlalchemy import Column, DateTime, String, Boolean, Enum, func, Integer, Date, JSON, ForeignKey, Table, Text, \
+    UniqueConstraint
 from datetime import datetime
 import uuid
 from sqlalchemy.dialects.postgresql import JSONB
@@ -66,13 +67,12 @@ class Application(BaseAbstractModel):
     certificate = relationship("ApplicationCertificate", back_populates="application")
     academic_degree = relationship("ApplicationAcademicDegree", back_populates="application")
     applicant = relationship("ApplicationApplicant", back_populates="application")
-    # signed_document = relationship("SignedDocument", back_populates="application")
     property = relationship("ApplicationProperty", back_populates="application")
     question = relationship("ApplicationQuestion", back_populates="application")
     answer = relationship("ApplicationAnswer", back_populates="application")
     relative = relationship("ApplicationRelative", back_populates="application")
     attachment = relationship("ApplicationAttachment", back_populates="application")
-    generate_documents = relationship("GenerateDocument", back_populates="application")
+    generated_documents = relationship("GeneratedDocument", back_populates="application")
 
     def set_status(self, status: ApplicationStatusEnum | str) -> None:
         """
@@ -346,17 +346,22 @@ class TemplateTypeEnum(enum.Enum):
     application_template = "application_template"
 
 
-class GenerateDocument(BaseAbstractModel):
-    __tablename__ = "generate_document"
+class GeneratedDocument(BaseAbstractModel):
+    __tablename__ = "generated_document"
 
     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
     template_type = Column(Enum(TemplateTypeEnum), nullable=True)
-    data = Column(JSONB, nullable=True)  # сохраняем исходные данные (JSON)
-    final_html = Column(Text, nullable=True)  # готовый документ
+    data = Column(JSONB, nullable=True)
+    final_html = Column(Text, nullable=True)
+    is_signed = Column(Boolean, nullable=True, default=False)
 
     application_uuid = Column(String(255), ForeignKey("application.uuid"), nullable=True)
-    application = relationship("Application", back_populates="generate_documents")
-    signed_document = relationship("SignedDocument", back_populates="generate_document", uselist=False)
+    application = relationship("Application", back_populates="generated_documents")
+    signed_document = relationship("SignedDocument", back_populates="generated_document", uselist=False)
+
+    __table_args__ = (
+        UniqueConstraint('application_uuid', 'template_type', name='uix_application_template'),
+    )
 
     @property
     def sign(self):
@@ -381,5 +386,5 @@ class SignedDocument(BaseAbstractModel):
     user_uuid = Column(String(255), ForeignKey("application_applicant.uuid"), nullable=True)
     user = relationship("ApplicationApplicant", back_populates="signed_documents")
 
-    generate_document_uuid = Column(String(255), ForeignKey("generate_document.uuid"), nullable=False, unique=True)
-    generate_document = relationship("GenerateDocument", back_populates="signed_document")
+    generated_document_uuid = Column(String(255), ForeignKey("generated_document.uuid"), nullable=False, unique=True)
+    generated_document = relationship("GeneratedDocument", back_populates="signed_document")
