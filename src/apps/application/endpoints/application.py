@@ -1,16 +1,12 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.responses import HTMLResponse
-
 from src.apps.application.change_status_service import ChangeStatusService
-from src.apps.application.models import ApplicationStatusEnum, TemplateTypeEnum
-from src.apps.application.schemas import ApplicationResponse, ApplicationUpdate
-from src.apps.application.schemas import ApplicationCreate
+from src.apps.application.models import ApplicationStatusEnum
+from src.apps.application.schemas.application import ApplicationResponse, ApplicationUpdate
+from src.apps.application.schemas.application import ApplicationCreate
 from src.apps.application.application_service import ApplicationService
 from src.dependencies.database import get_db
 from src.services.pagination import PageSchema
-from src.services.rbac import rbac
-from src.services.reference import ReferenceService
 
 router = APIRouter()
 

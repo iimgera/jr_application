@@ -4,7 +4,7 @@ from sqlalchemy import or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from src.apps.application.models import Application, ApplicationStatusEnum, ApplicationHistory
-from src.apps.application.schemas import ApplicationCreate, ApplicationUpdate
+from src.apps.application.schemas.application import ApplicationCreate, ApplicationUpdate
 from src.services.pagination import PaginationService
 
 

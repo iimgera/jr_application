@@ -44,9 +44,9 @@ class BaseService:
         try:
             await self.db.commit()
             await self.db.refresh(obj)
-        except IntegrityError:
+        except Exception as e:
             await self.db.rollback()
-            raise HTTPException(status_code=409, detail=f"{self.model.__name__} already exists")
+            raise HTTPException(status_code=400, detail=f"{self.model.__name__} error {e}")
 
     async def update_item(self, item_uuid: str, data: Any):
         obj = await self.db.get(self.model, item_uuid)
@@ -65,9 +65,9 @@ class BaseService:
         try:
             await self.db.commit()
             await self.db.refresh(obj)
-        except IntegrityError:
+        except Exception as e:
             await self.db.rollback()
-            raise HTTPException(status_code=409, detail=f"{self.model.__name__} already exists")
+            raise HTTPException(status_code=400, detail=f"{self.model.__name__} error {e}")
 
         return obj
 
