@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     USER_SERVICE_API: str = "http://10.2.10.63:8000/api/v1"
 
     ESI_SERVICE_URL: str
+    RABBITMQ_URL: str = "amqp://guest:guest@localhost/"
 
     class Config:
         env_file = ".env"

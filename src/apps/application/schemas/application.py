@@ -6,7 +6,7 @@ class ApplicationBaseSchema(BaseModel):
     submission_datetime: datetime
     language: str
     competition_id: int
-    status: str
+    # status: str # todo потом посмотрим, нужно ли включать статус в базовую схему
 
     class Config:
         from_attributes = True

@@ -53,7 +53,7 @@ class Application(BaseAbstractModel):
     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
     number = Column(String(255), nullable=False, unique=True)
     status = Column(Enum(ApplicationStatusEnum), nullable=True)
-    submission_datetime = Column(DateTime(timezone=False), nullable=False)
+    submission_datetime = Column(DateTime(timezone=True), nullable=False)
     language = Column(Enum(LanguageEnum), nullable=False)
     competition_id = Column(Integer, nullable=False)
 
