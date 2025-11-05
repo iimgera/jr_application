@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from src.apps.application.endpoints.application import router as application_router
 from src.apps.application.endpoints.application_rule import router as application_rule_router
+from src.apps.application.endpoints.application_paper import router as application_paper_router
 from src.apps.generate_document.endpoints import generate_doc_router
 from fastapi.middleware.cors import CORSMiddleware
 from src.core.config import settings
@@ -18,6 +19,7 @@ else:
 
 app.include_router(application_router, prefix="/api/v1")
 app.include_router(application_rule_router, prefix="/api/v1")
+app.include_router(application_paper_router, prefix="/api/v1")
 app.include_router(generate_doc_router, prefix="/api/v1")
 
 
