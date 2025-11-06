@@ -1,0 +1,26 @@
+from datetime import date
+from pydantic import BaseModel
+
+
+class EducationBaseSchema(BaseModel):
+    university_id: int
+    specialization_id: int
+    degree_id: int
+    country_id: int
+    city_id: int
+    start_date: date
+    end_date: date
+    additional_info: str
+
+
+class EducationResponse(EducationBaseSchema):
+    uuid: str
+    user_id: int
+
+
+class EducationCreate(EducationBaseSchema):
+    user_id: int
+
+
+class EducationUpdate(EducationBaseSchema):
+    pass

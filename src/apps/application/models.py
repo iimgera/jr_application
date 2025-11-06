@@ -102,17 +102,6 @@ class ApplicationPaper(BaseAbstractModel):
     application = relationship("Application", back_populates="paper")
 
 
-# class SignedDocument(BaseAbstractModel):
-#     __tablename__ = "signed_document"
-#
-#     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
-#     application_uuid = Column(String(255), ForeignKey("application.uuid"), nullable=False)
-#     model_type = Column(String(255), nullable=True)  # ?
-#     object_id = Column(Integer, nullable=True)
-#
-#     application = relationship("Application", back_populates="signed_document")
-
-
 class ApplicationApplicant(BaseAbstractModel):
     __tablename__ = "application_applicant"
 

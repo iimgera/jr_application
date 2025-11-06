@@ -32,8 +32,8 @@ class BaseService:
 
         if search and hasattr(self.model, "name_ru"):
             query = query.where(
-                self.model.name_ky.ilike(f"%{search}%") |
-                self.model.name_ru.ilike(f"%{search}%")
+                self.model.text_ky.ilike(f"%{search}%") |
+                self.model.text_ru.ilike(f"%{search}%")
             )
         return query.order_by(self.model.created_at.desc())
 
