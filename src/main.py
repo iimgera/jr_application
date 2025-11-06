@@ -16,6 +16,7 @@ from src.apps.application.endpoints.application_attachment import router as appl
 from src.apps.application.endpoints.application_comment import router as application_comment_router
 from src.apps.application.endpoints.application_speaker import router as application_speaker_router
 from src.apps.generate_document.endpoints import generate_doc_router
+from src.apps.profile_template.endpoints.work_activity import work_activity_router
 from fastapi.middleware.cors import CORSMiddleware
 from src.core.config import settings
 
@@ -47,6 +48,7 @@ app.include_router(application_attachment_router, prefix="/api/v1")
 app.include_router(application_comment_router, prefix="/api/v1")
 app.include_router(application_speaker_router, prefix="/api/v1")
 app.include_router(generate_doc_router, prefix="/api/v1")
+app.include_router(work_activity_router, prefix="/api/v1")
 
 
 # CORS settings

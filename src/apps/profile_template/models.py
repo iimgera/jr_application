@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import Column, DateTime, String, Integer
+from sqlalchemy import Column, DateTime, String, Integer, Boolean
 from src.apps.base_model import BaseAbstractModel
 
 
@@ -16,3 +16,15 @@ class Education(BaseAbstractModel):
     start_date = Column(DateTime(timezone=False), nullable=True)
     end_date = Column(DateTime(timezone=False), nullable=True)
     additional_info = Column(String(255), nullable=True)
+
+
+class WorkActivity(BaseAbstractModel):
+    __tablename__ = "work_activity"
+
+    uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
+    organization_name = Column(String(255), nullable=True)
+    user_id = Column(Integer, nullable=False)  # FK to person
+    position_id = Column(Integer, nullable=False)  # FK to ref_app
+    start_date = Column(DateTime(timezone=False), nullable=True)  # от себя добавил
+    end_date = Column(DateTime(timezone=False), nullable=True)  # от себя добавил
+    actual_work = Column(Boolean, nullable=True)

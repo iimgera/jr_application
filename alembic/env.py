@@ -5,26 +5,8 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncEngine
 from sqlalchemy.pool import NullPool
 from src.core.config import settings
 from src.database.base import Base
-from src.apps.application.models import (
-    Application,
-    ApplicationHistory,
-    ApplicationRule,
-    ApplicationPaper,
-    SignedDocument,
-    ApplicationApplicant,
-    ApplicationEducation,
-    ApplicationWorkActivity,
-    ApplicationCertificate,
-    ApplicationReward,
-    ApplicationAcademicDegree,
-    ApplicationRelative,
-    ApplicationProperty,
-    ApplicationQuestion,
-    ApplicationAnswer,
-    ApplicationAttachment,
-    ApplicationComment,
-    ApplicationSpeaker
-)
+from src.apps.application.models import *
+from src.apps.profile_template.models import *
 
 # Alembic Config object
 config = context.config
