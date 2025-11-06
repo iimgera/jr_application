@@ -7,7 +7,7 @@ class Education(BaseAbstractModel):
     __tablename__ = "education"
 
     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
-    person_id = Column(Integer, nullable=True)
+    user_id = Column(Integer, nullable=True)
     university_id = Column(Integer, nullable=True)
     specialization_id = Column(Integer, nullable=True)
     degree_id = Column(Integer, nullable=True)
