@@ -2,6 +2,19 @@ from fastapi import FastAPI
 from src.apps.application.endpoints.application import router as application_router
 from src.apps.application.endpoints.application_rule import router as application_rule_router
 from src.apps.application.endpoints.application_paper import router as application_paper_router
+from src.apps.application.endpoints.application_applicant import router as application_applicant_router
+from src.apps.application.endpoints.application_education import router as application_education_router
+from src.apps.application.endpoints.application_work_activity import router as application_work_activity_router
+from src.apps.application.endpoints.application_certificate import router as application_certificate_router
+from src.apps.application.endpoints.application_reward import router as application_reward_router
+from src.apps.application.endpoints.application_academic_degree import router as application_academic_degree_router
+from src.apps.application.endpoints.application_relative import router as application_relative_router
+from src.apps.application.endpoints.application_property import router as application_property_router
+from src.apps.application.endpoints.application_question import router as application_question_router
+from src.apps.application.endpoints.application_answer import router as application_answer_router
+from src.apps.application.endpoints.application_attachment import router as application_attachment_router
+from src.apps.application.endpoints.application_comment import router as application_comment_router
+from src.apps.application.endpoints.application_speaker import router as application_speaker_router
 from src.apps.generate_document.endpoints import generate_doc_router
 from fastapi.middleware.cors import CORSMiddleware
 from src.core.config import settings
@@ -20,6 +33,19 @@ else:
 app.include_router(application_router, prefix="/api/v1")
 app.include_router(application_rule_router, prefix="/api/v1")
 app.include_router(application_paper_router, prefix="/api/v1")
+app.include_router(application_applicant_router, prefix="/api/v1")
+app.include_router(application_education_router, prefix="/api/v1")
+app.include_router(application_work_activity_router, prefix="/api/v1")
+app.include_router(application_certificate_router, prefix="/api/v1")
+app.include_router(application_reward_router, prefix="/api/v1")
+app.include_router(application_academic_degree_router, prefix="/api/v1")
+app.include_router(application_relative_router, prefix="/api/v1")
+app.include_router(application_property_router, prefix="/api/v1")
+app.include_router(application_question_router, prefix="/api/v1")
+app.include_router(application_answer_router, prefix="/api/v1")
+app.include_router(application_attachment_router, prefix="/api/v1")
+app.include_router(application_comment_router, prefix="/api/v1")
+app.include_router(application_speaker_router, prefix="/api/v1")
 app.include_router(generate_doc_router, prefix="/api/v1")
 
 

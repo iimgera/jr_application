@@ -1,9 +1,9 @@
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ApplicationBaseSchema(BaseModel):
-    submission_datetime: datetime
+    submission_datetime: datetime = Field(..., json_schema_extra={"example": "2025-01-01T00:00:00"})
     language: str
     competition_id: int
     # status: str # todo потом посмотрим, нужно ли включать статус в базовую схему

@@ -1,8 +1,8 @@
 """init
 
-Revision ID: 531b6b73d8a5
+Revision ID: ab559c0021b5
 Revises: 
-Create Date: 2025-10-03 16:10:52.831190
+Create Date: 2025-11-05 17:42:21.864169
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision: str = '531b6b73d8a5'
+revision: str = 'ab559c0021b5'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -24,7 +24,7 @@ def upgrade() -> None:
     sa.Column('uuid', sa.String(length=255), nullable=False),
     sa.Column('number', sa.String(length=255), nullable=False),
     sa.Column('status', sa.Enum('created', 'sent_for_review', 'accepted_for_consideration', 'rework_required', 'rejected', 'admitted_to_test', name='applicationstatusenum'), nullable=True),
-    sa.Column('submission_datetime', sa.DateTime(), nullable=False),
+    sa.Column('submission_datetime', sa.DateTime(timezone=False), nullable=False),
     sa.Column('language', sa.Enum('ky', 'ru', name='languageenum'), nullable=False),
     sa.Column('competition_id', sa.Integer(), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=True),
@@ -69,7 +69,7 @@ def upgrade() -> None:
     sa.Column('last_name', sa.String(length=255), nullable=True),
     sa.Column('full_name', sa.String(length=255), nullable=True),
     sa.Column('birth_date', sa.DateTime(), nullable=True),
-    sa.Column('email', sa.Integer(), nullable=True),
+    sa.Column('email', sa.String(), nullable=True),
     sa.Column('gender_id', sa.Integer(), nullable=True),
     sa.Column('phone', sa.String(length=20), nullable=True),
     sa.Column('registered_address', sa.String(length=255), nullable=True),
@@ -336,11 +336,12 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('uuid'),
     sa.UniqueConstraint('uuid')
     )
-    op.create_table('generate_document',
+    op.create_table('generated_document',
     sa.Column('uuid', sa.String(length=255), nullable=False),
     sa.Column('template_type', sa.Enum('application_template', name='templatetypeenum'), nullable=True),
     sa.Column('data', postgresql.JSONB(astext_type=sa.Text()), nullable=True),
     sa.Column('final_html', sa.Text(), nullable=True),
+    sa.Column('is_signed', sa.Boolean(), nullable=True),
     sa.Column('application_uuid', sa.String(length=255), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=True),
     sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
@@ -351,22 +352,7 @@ def upgrade() -> None:
     sa.Column('is_active', sa.Boolean(), nullable=False),
     sa.ForeignKeyConstraint(['application_uuid'], ['application.uuid'], ),
     sa.PrimaryKeyConstraint('uuid'),
-    sa.UniqueConstraint('uuid')
-    )
-    op.create_table('signed_document',
-    sa.Column('uuid', sa.String(length=255), nullable=False),
-    sa.Column('application_uuid', sa.String(length=255), nullable=False),
-    sa.Column('model_type', sa.String(length=255), nullable=True),
-    sa.Column('object_id', sa.Integer(), nullable=True),
-    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=True),
-    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
-    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
-    sa.Column('created_by', sa.String(length=255), nullable=True),
-    sa.Column('updated_by', sa.String(length=255), nullable=True),
-    sa.Column('deleted_by', sa.String(length=255), nullable=True),
-    sa.Column('is_active', sa.Boolean(), nullable=False),
-    sa.ForeignKeyConstraint(['application_uuid'], ['application.uuid'], ),
-    sa.PrimaryKeyConstraint('uuid'),
+    sa.UniqueConstraint('application_uuid', 'template_type', name='uix_application_template'),
     sa.UniqueConstraint('uuid')
     )
     op.create_table('application_answer',
@@ -386,14 +372,36 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('uuid'),
     sa.UniqueConstraint('uuid')
     )
+    op.create_table('signed_document',
+    sa.Column('uuid', sa.String(length=255), nullable=False),
+    sa.Column('signed_date', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('pin', sa.String(length=14), nullable=True),
+    sa.Column('timestamp', sa.String(length=255), nullable=True),
+    sa.Column('sign_from_eds', sa.Text(), nullable=True),
+    sa.Column('eds_signed_data', postgresql.JSONB(astext_type=sa.Text()), nullable=True),
+    sa.Column('user_uuid', sa.String(length=255), nullable=True),
+    sa.Column('generated_document_uuid', sa.String(length=255), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=True),
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('created_by', sa.String(length=255), nullable=True),
+    sa.Column('updated_by', sa.String(length=255), nullable=True),
+    sa.Column('deleted_by', sa.String(length=255), nullable=True),
+    sa.Column('is_active', sa.Boolean(), nullable=False),
+    sa.ForeignKeyConstraint(['generated_document_uuid'], ['generated_document.uuid'], ),
+    sa.ForeignKeyConstraint(['user_uuid'], ['application_applicant.uuid'], ),
+    sa.PrimaryKeyConstraint('uuid'),
+    sa.UniqueConstraint('generated_document_uuid'),
+    sa.UniqueConstraint('uuid')
+    )
     # ### end Alembic commands ###
 
 
 def downgrade() -> None:
     # ### commands auto generated by Alembic - please adjust! ###
-    op.drop_table('application_answer')
     op.drop_table('signed_document')
-    op.drop_table('generate_document')
+    op.drop_table('application_answer')
+    op.drop_table('generated_document')
     op.drop_table('application_work_activity')
     op.drop_table('application_speaker')
     op.drop_table('application_rule')

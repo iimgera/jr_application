@@ -1,22 +1,23 @@
 from pydantic import BaseModel
 
 
-class ApplicationRuleResponse(BaseModel):
+class ApplicationRuleBaseSchema(BaseModel):
+    text_ru: str = None
+    text_ky: str = None
+    is_agree: bool
+
+    class Config:
+        from_attributes = True
+
+
+class ApplicationRuleResponse(ApplicationRuleBaseSchema):
     uuid: str
     application_uuid: str
-    text_ru: str = None
-    text_ky: str = None
-    is_agree: bool
 
 
-class ApplicationRuleCreate(BaseModel):
+class ApplicationRuleCreate(ApplicationRuleBaseSchema):
     application_uuid: str
-    text_ru: str = None
-    text_ky: str = None
-    is_agree: bool
 
 
-class ApplicationRuleUpdate(BaseModel):
-    text_ru: str = None
-    text_ky: str = None
-    is_agree: bool
+class ApplicationRuleUpdate(ApplicationRuleBaseSchema):
+    pass

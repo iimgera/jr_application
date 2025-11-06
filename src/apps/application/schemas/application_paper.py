@@ -1,19 +1,22 @@
 from pydantic import BaseModel
 
 
-class ApplicationPaperResponse(BaseModel):
+class ApplicationPaperBaseSchema(BaseModel):
+    text_ru: str = None
+    text_ky: str = None
+
+    class Config:
+        from_attributes = True
+
+
+class ApplicationPaperResponse(ApplicationPaperBaseSchema):
     uuid: str
     application_uuid: str
-    text_ru: str = None
-    text_ky: str = None
 
 
-class ApplicationPaperCreate(BaseModel):
+class ApplicationPaperCreate(ApplicationPaperBaseSchema):
     application_uuid: str
-    text_ru: str = None
-    text_ky: str = None
 
 
-class ApplicationPaperUpdate(BaseModel):
-    text_ru: str = None
-    text_ky: str = None
+class ApplicationPaperUpdate(ApplicationPaperBaseSchema):
+    pass

@@ -1,39 +1,16 @@
 import enum
-from sqlalchemy import Column, DateTime, String, Boolean, Enum, func, Integer, Date, JSON, ForeignKey, Table, Text, \
-    UniqueConstraint
+from sqlalchemy import Column, DateTime, String, Boolean, Enum, Integer, JSON, ForeignKey, Text, UniqueConstraint
 from datetime import datetime
 import uuid
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
-
-from src.database.base import Base
+from src.apps.base_model import BaseAbstractModel
 
 
 class LanguageEnum(enum.Enum):
     """ Языки заявки """
     ky = "ky"
     ru = "ru"
-
-
-class BaseAbstractModel(Base):
-    """ Базовый абстрактный класс модели """
-    __abstract__ = True
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-    deleted_at = Column(DateTime(timezone=True), nullable=True)
-
-    created_by = Column(String(255), nullable=True)
-    updated_by = Column(String(255), nullable=True)
-    deleted_by = Column(String(255), nullable=True)
-
-    is_active = Column(Boolean, nullable=False, default=True)
-
-    def soft_delete(self, user_id: str | None = None):
-        """Помечает запись удалённой (is_active=False, deleted_at, deleted_by)"""
-        self.is_active = False
-        self.deleted_at = datetime.utcnow()
-        self.deleted_by = user_id
 
 
 class ApplicationStatusEnum(enum.Enum):
@@ -53,7 +30,7 @@ class Application(BaseAbstractModel):
     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
     number = Column(String(255), nullable=False, unique=True)
     status = Column(Enum(ApplicationStatusEnum), nullable=True)
-    submission_datetime = Column(DateTime(timezone=True), nullable=False)
+    submission_datetime = Column(DateTime(timezone=False), nullable=False)
     language = Column(Enum(LanguageEnum), nullable=False)
     competition_id = Column(Integer, nullable=False)
 
@@ -148,7 +125,7 @@ class ApplicationApplicant(BaseAbstractModel):
     last_name = Column(String(255), nullable=True)
     full_name = Column(String(255), nullable=True)
     birth_date = Column(DateTime(timezone=False), nullable=True)
-    email = Column(Integer, nullable=True)
+    email = Column(String, nullable=True)
     gender_id = Column(Integer, nullable=True)  # FK to ref_app
     phone = Column(String(20), nullable=True)
     registered_address = Column(String(255), nullable=True)
