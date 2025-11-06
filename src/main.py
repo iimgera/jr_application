@@ -21,6 +21,8 @@ from src.apps.profile_template.endpoints.work_activity import work_activity_rout
 from fastapi.middleware.cors import CORSMiddleware
 from src.core.config import settings
 
+from src.apps.profile_template.endpoints.certificate import router as certificate_router
+
 
 if settings.IS_PRODUCTION:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -54,6 +56,8 @@ app.include_router(education_router, prefix="/api/v1")
 app.include_router(work_activity_router, prefix="/api/v1")
 
 app.include_router(generate_doc_router, prefix="/api/v1")
+
+app.include_router(certificate_router, prefix="/api/v1")
 
 
 # CORS settings

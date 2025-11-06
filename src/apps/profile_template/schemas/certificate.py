@@ -5,7 +5,6 @@ from pydantic import BaseModel, Field
 
 
 class CertificateBase(BaseModel):
-    person_id: Optional[int] = None
     topic: Optional[str] = Field(default=None, max_length=255)
     issued_by: Optional[str] = Field(default=None, max_length=255)
     start_date: Optional[datetime] = None
@@ -16,7 +15,7 @@ class CertificateBase(BaseModel):
 
 
 class CertificateCreate(CertificateBase):
-    pass
+    user_id: int
 
 
 class CertificateUpdate(CertificateBase):
@@ -25,5 +24,6 @@ class CertificateUpdate(CertificateBase):
 
 class CertificateResponse(CertificateBase):
     uuid: str
+    user_id: int
 
     model_config = {"from_attributes": True}
