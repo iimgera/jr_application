@@ -20,7 +20,7 @@ class BaseService:
         return obj
 
     async def get_all(self, search: str = None, **filters):
-        query = select(self.model)
+        query = select(self.model).where(self.model.is_active)
 
         mapper = inspect(self.model)
         for rel in mapper.relationships:
