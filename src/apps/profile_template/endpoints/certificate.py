@@ -8,9 +8,7 @@ from src.dependencies.database import get_db
 from src.services.base_service import BaseService
 from src.services.pagination import PageSchema, PaginationService
 
-
 router = APIRouter(tags=['Сертификаты'])
-
 
 
 @router.get(
@@ -31,7 +29,7 @@ async def list_certificates(
 @router.get(
     "/public/certificates/{certificate_uuid}",
     summary='Получение сертификата по id',
-     response_model=CertificateResponse
+    response_model=CertificateResponse
 )
 async def get_certificates(
         certificate_uuid: str,

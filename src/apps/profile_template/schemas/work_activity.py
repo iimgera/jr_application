@@ -26,7 +26,7 @@ class WorkActivityUpdate(WorkActivityBase):
     actual_work: Optional[bool] = None
 
 
-class WorkActivityOut(WorkActivityBase):
+class WorkActivityResponse(WorkActivityBase):
     uuid: str
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
