@@ -43,3 +43,19 @@ class Certificate(BaseAbstractModel):
     country_id = Column(Integer, nullable=True)
     city_id = Column(Integer, nullable=True)
     additional_info = Column(String(255), nullable=True)
+
+
+class Attachment(BaseAbstractModel):
+    __tablename__ = "attachment"
+
+    uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
+    name_ru = Column(String(255), nullable=True)
+    name_ky = Column(String(255), nullable=True)
+    user_id = Column(Integer, nullable=True)
+    attachment_type_id = Column(Integer, nullable=True)
+    model_type = Column(String(255), nullable=True)
+    object_id = Column(String(255), nullable=True)
+    bucket_name = Column(String(255), nullable=True)
+    file_name = Column(String(500), nullable=True)
+    file_path = Column(String(500), nullable=True)
+    file_url = Column(String(500), nullable=True)

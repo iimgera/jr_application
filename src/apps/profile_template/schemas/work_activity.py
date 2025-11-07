@@ -4,12 +4,12 @@ from typing import Optional
 
 
 class WorkActivityBase(BaseModel):
-    organization_name: Optional[str] = None
+    organization_name: str
     user_id: int
     position_id: int
-    start_date: Optional[datetime] = None
+    start_date: datetime
     end_date: Optional[datetime] = None
-    actual_work: Optional[bool] = None
+    actual_work: bool
 
 
 class WorkActivityCreate(WorkActivityBase):
@@ -17,13 +17,7 @@ class WorkActivityCreate(WorkActivityBase):
 
 
 class WorkActivityUpdate(WorkActivityBase):
-    # all fields optional for update
-    organization_name: Optional[str] = None
-    user_id: Optional[int] = None
-    position_id: Optional[int] = None
-    start_date: Optional[datetime] = None
-    end_date: Optional[datetime] = None
-    actual_work: Optional[bool] = None
+    pass
 
 
 class WorkActivityResponse(WorkActivityBase):
