@@ -10,6 +10,7 @@ class Education(BaseAbstractModel):
     user_id = Column(Integer, nullable=True)
     university_id = Column(Integer, nullable=True)
     specialization_id = Column(Integer, nullable=True)
+    study_form_id = Column(Integer, nullable=True)
     degree_id = Column(Integer, nullable=True)
     country_id = Column(Integer, nullable=True)
     city_id = Column(Integer, nullable=True)

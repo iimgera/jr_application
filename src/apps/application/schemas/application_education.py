@@ -6,6 +6,7 @@ from pydantic import BaseModel
 class ApplicationEducationBaseSchema(BaseModel):
     university_id: int
     specialization_id: int
+    study_form_id: int
     degree_id: int
     country_id: int
     city_id: int

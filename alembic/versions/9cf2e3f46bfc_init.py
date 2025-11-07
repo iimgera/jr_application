@@ -1,8 +1,8 @@
 """init
 
-Revision ID: ab559c0021b5
+Revision ID: 9cf2e3f46bfc
 Revises: 
-Create Date: 2025-11-05 17:42:21.864169
+Create Date: 2025-11-07 11:26:34.776747
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision: str = 'ab559c0021b5'
+revision: str = '9cf2e3f46bfc'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -24,7 +24,7 @@ def upgrade() -> None:
     sa.Column('uuid', sa.String(length=255), nullable=False),
     sa.Column('number', sa.String(length=255), nullable=False),
     sa.Column('status', sa.Enum('created', 'sent_for_review', 'accepted_for_consideration', 'rework_required', 'rejected', 'admitted_to_test', name='applicationstatusenum'), nullable=True),
-    sa.Column('submission_datetime', sa.DateTime(timezone=False), nullable=False),
+    sa.Column('submission_datetime', sa.DateTime(), nullable=False),
     sa.Column('language', sa.Enum('ky', 'ru', name='languageenum'), nullable=False),
     sa.Column('competition_id', sa.Integer(), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=True),
@@ -36,6 +36,66 @@ def upgrade() -> None:
     sa.Column('is_active', sa.Boolean(), nullable=False),
     sa.PrimaryKeyConstraint('uuid'),
     sa.UniqueConstraint('number'),
+    sa.UniqueConstraint('uuid')
+    )
+    op.create_table('certificate',
+    sa.Column('uuid', sa.String(length=255), nullable=False),
+    sa.Column('person_id', sa.Integer(), nullable=True),
+    sa.Column('topic', sa.String(length=255), nullable=True),
+    sa.Column('issued_by', sa.String(length=255), nullable=True),
+    sa.Column('start_date', sa.DateTime(), nullable=True),
+    sa.Column('end_date', sa.DateTime(), nullable=True),
+    sa.Column('country_id', sa.Integer(), nullable=True),
+    sa.Column('city_id', sa.Integer(), nullable=True),
+    sa.Column('additional_info', sa.String(length=255), nullable=True),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=True),
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('created_by', sa.String(length=255), nullable=True),
+    sa.Column('updated_by', sa.String(length=255), nullable=True),
+    sa.Column('deleted_by', sa.String(length=255), nullable=True),
+    sa.Column('is_active', sa.Boolean(), nullable=False),
+    sa.PrimaryKeyConstraint('uuid'),
+    sa.UniqueConstraint('uuid')
+    )
+    op.create_table('education',
+    sa.Column('uuid', sa.String(length=255), nullable=False),
+    sa.Column('user_id', sa.Integer(), nullable=True),
+    sa.Column('university_id', sa.Integer(), nullable=True),
+    sa.Column('specialization_id', sa.Integer(), nullable=True),
+    sa.Column('study_form_id', sa.Integer(), nullable=True),
+    sa.Column('degree_id', sa.Integer(), nullable=True),
+    sa.Column('country_id', sa.Integer(), nullable=True),
+    sa.Column('city_id', sa.Integer(), nullable=True),
+    sa.Column('start_date', sa.DateTime(), nullable=True),
+    sa.Column('end_date', sa.DateTime(), nullable=True),
+    sa.Column('additional_info', sa.String(length=255), nullable=True),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=True),
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('created_by', sa.String(length=255), nullable=True),
+    sa.Column('updated_by', sa.String(length=255), nullable=True),
+    sa.Column('deleted_by', sa.String(length=255), nullable=True),
+    sa.Column('is_active', sa.Boolean(), nullable=False),
+    sa.PrimaryKeyConstraint('uuid'),
+    sa.UniqueConstraint('uuid')
+    )
+    op.create_table('work_activity',
+    sa.Column('uuid', sa.String(length=255), nullable=False),
+    sa.Column('organization_name', sa.String(length=255), nullable=True),
+    sa.Column('user_id', sa.Integer(), nullable=False),
+    sa.Column('position_id', sa.Integer(), nullable=False),
+    sa.Column('start_date', sa.DateTime(), nullable=True),
+    sa.Column('end_date', sa.DateTime(), nullable=True),
+    sa.Column('actual_work', sa.Boolean(), nullable=True),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=True),
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('deleted_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('created_by', sa.String(length=255), nullable=True),
+    sa.Column('updated_by', sa.String(length=255), nullable=True),
+    sa.Column('deleted_by', sa.String(length=255), nullable=True),
+    sa.Column('is_active', sa.Boolean(), nullable=False),
+    sa.PrimaryKeyConstraint('uuid'),
     sa.UniqueConstraint('uuid')
     )
     op.create_table('application_academic_degree',
@@ -154,6 +214,7 @@ def upgrade() -> None:
     sa.Column('application_uuid', sa.String(length=255), nullable=False),
     sa.Column('university_id', sa.Integer(), nullable=True),
     sa.Column('specialization_id', sa.Integer(), nullable=True),
+    sa.Column('study_form_id', sa.Integer(), nullable=True),
     sa.Column('degree_id', sa.Integer(), nullable=True),
     sa.Column('country_id', sa.Integer(), nullable=True),
     sa.Column('city_id', sa.Integer(), nullable=True),
@@ -417,5 +478,8 @@ def downgrade() -> None:
     op.drop_table('application_attachment')
     op.drop_table('application_applicant')
     op.drop_table('application_academic_degree')
+    op.drop_table('work_activity')
+    op.drop_table('education')
+    op.drop_table('certificate')
     op.drop_table('application')
     # ### end Alembic commands ###

@@ -134,6 +134,7 @@ class ApplicationEducation(BaseAbstractModel):
     application_uuid = Column(String(255), ForeignKey("application.uuid"), nullable=False)
     university_id = Column(Integer, nullable=True)  # FK to ref_app
     specialization_id = Column(Integer, nullable=True)  # FK to ref_app
+    study_form_id = Column(Integer, nullable=True)  # FK to ref_app
     degree_id = Column(Integer, nullable=True)  # FK to ref_app
     country_id = Column(Integer, nullable=True)  # FK to ref_app
     city_id = Column(Integer, nullable=True)  # FK to ref_app
