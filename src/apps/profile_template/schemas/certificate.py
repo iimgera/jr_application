@@ -1,21 +1,21 @@
-from datetime import datetime
+from datetime import date
 from typing import Optional
 
 from pydantic import BaseModel, Field
 
 
 class CertificateBase(BaseModel):
-    topic: Optional[str] = Field(default=None, max_length=255)
-    issued_by: Optional[str] = Field(default=None, max_length=255)
-    start_date: Optional[datetime] = None
-    end_date: Optional[datetime] = None
-    country_id: Optional[int] = None
-    city_id: Optional[int] = None
+    topic: str
+    issued_by: str
+    start_date: date
+    end_date: Optional[date] = None
+    country_id: int
+    city_id: int
     additional_info: Optional[str] = Field(default=None, max_length=255)
 
 
 class CertificateCreate(CertificateBase):
-    user_id: int
+    pass
 
 
 class CertificateUpdate(CertificateBase):
