@@ -1,11 +1,11 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 from datetime import datetime
 from typing import Optional
 
 
 class WorkActivityBase(BaseModel):
-    organization_name: str
-    department_name: str
+    organization_name: Optional[str] = None
+    department_name: Optional[str] = None
     user_id: int
     position_id: int
     start_date: datetime
@@ -14,11 +14,27 @@ class WorkActivityBase(BaseModel):
 
 
 class WorkActivityCreate(WorkActivityBase):
-    pass
+    @model_validator(mode='after')
+    def check_end_date(self):
+        if self.actual_work:
+            if self.end_date is not None:
+                raise ValueError("end_date must be empty when actual_work is True")
+        else:
+            if self.end_date is None:
+                raise ValueError("end_date is required when actual_work is False")
+        return self
 
 
 class WorkActivityUpdate(WorkActivityBase):
-    pass
+    @model_validator(mode='after')
+    def check_end_date(self):
+        if self.actual_work:
+            if self.end_date is not None:
+                raise ValueError("end_date must be empty when actual_work is True")
+        else:
+            if self.end_date is None:
+                raise ValueError("end_date is required when actual_work is False")
+        return self
 
 
 class WorkActivityResponse(WorkActivityBase):

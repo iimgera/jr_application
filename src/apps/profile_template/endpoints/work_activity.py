@@ -8,7 +8,7 @@ from src.apps.profile_template.schemas.work_activity import (
     WorkActivityUpdate,
 )
 from src.services.base_service import BaseService
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi import status
 from src.services.pagination import PaginationService, PageSchema
 
@@ -41,4 +41,4 @@ async def update_work_activity(uuid: str, work_activity: WorkActivityUpdate, db:
 @work_activity_router.delete("/public/work_activities/{uuid}")
 async def delete_work_activity(uuid: str, db: AsyncSession = Depends(get_db)):
     await BaseService(db, WorkActivity).soft_delete(uuid)
-    return JSONResponse(status_code=status.HTTP_204_NO_CONTENT, content={"message": "WorkActivity deleted"})
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
