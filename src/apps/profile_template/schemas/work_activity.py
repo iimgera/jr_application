@@ -5,6 +5,7 @@ from typing import Optional
 
 class WorkActivityBase(BaseModel):
     organization_name: str
+    department_name: str
     user_id: int
     position_id: int
     start_date: datetime

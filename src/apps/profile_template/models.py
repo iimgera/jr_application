@@ -24,6 +24,7 @@ class WorkActivity(BaseAbstractModel):
 
     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
     organization_name = Column(String(255), nullable=True)
+    department_name = Column(String(255), nullable=True)
     user_id = Column(Integer, nullable=False)  # FK to person
     position_id = Column(Integer, nullable=False)  # FK to ref_app
     start_date = Column(DateTime(timezone=False), nullable=True)  # от себя добавил
