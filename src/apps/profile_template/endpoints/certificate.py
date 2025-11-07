@@ -8,12 +8,11 @@ from src.dependencies.database import get_db
 from src.services.base_service import BaseService
 from src.services.pagination import PageSchema, PaginationService
 
-router = APIRouter(tags=['Сертификаты'])
+router = APIRouter(tags=['Profile Certificates API'])
 
 
 @router.get(
     "/public/certificates",
-    summary='Получение списка сертификатов',
     response_model=PageSchema[CertificateResponse]
 )
 async def list_certificates(
@@ -28,7 +27,6 @@ async def list_certificates(
 
 @router.get(
     "/public/certificates/{certificate_uuid}",
-    summary='Получение сертификата по id',
     response_model=CertificateResponse
 )
 async def get_certificates(
@@ -40,7 +38,6 @@ async def get_certificates(
 
 @router.post(
     "/public/certificates",
-    summary='Создание сертификата'
 )
 async def create_certificate(
         certificate: CertificateCreate,
@@ -49,13 +46,12 @@ async def create_certificate(
     await BaseService(db, Certificate).create_item(certificate)
     return JSONResponse(
         status_code=status.HTTP_201_CREATED,
-        content={"message": "Сертификат создан"}
+        content={"message": "Certificate created"}
     )
 
 
 @router.patch(
     "/public/certificates/{certificate_uuid}",
-    summary='Обновление сертификата'
 )
 async def update_certificate(
         certificate_uuid: str,
@@ -65,13 +61,12 @@ async def update_certificate(
     await BaseService(db, Certificate).update_item(certificate_uuid, certificate)
     return JSONResponse(
         status_code=status.HTTP_200_OK,
-        content={"message": "Сертификат обновлен"}
+        content={"message": "Certificate updated"}
     )
 
 
 @router.delete(
     "/public/certificates/{certificate_uuid}",
-    summary='Удаление сертификата'
 )
 async def delete_certificate(
         certificate_uuid: str,
@@ -80,4 +75,4 @@ async def delete_certificate(
     await BaseService(db, Certificate).soft_delete(certificate_uuid)
     return JSONResponse(
         status_code=status.HTTP_204_NO_CONTENT,
-        content={"message": "Сертификат удален"})
+        content={"message": "Certificate deleted"})
