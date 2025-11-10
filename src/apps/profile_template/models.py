@@ -46,6 +46,19 @@ class Certificate(BaseAbstractModel):
     additional_info = Column(String(255), nullable=True)
 
 
+class Reward(BaseAbstractModel):
+    __tablename__ = "reward"
+
+    uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
+    user_id = Column(Integer, nullable=True)
+    incentive_type = Column(String(255), nullable=True)
+    issued_by = Column(String(255), nullable=True)
+    date = Column(Date, nullable=True)
+    country_id = Column(Integer, nullable=True)
+    city_id = Column(Integer, nullable=True)
+    additional_info = Column(String(255), nullable=True)
+
+
 class Attachment(BaseAbstractModel):
     __tablename__ = "attachment"
 
