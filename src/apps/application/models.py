@@ -30,7 +30,7 @@ class Application(BaseAbstractModel):
     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
     number = Column(String(255), nullable=False, unique=True)
     status = Column(Enum(ApplicationStatusEnum), nullable=True)
-    submission_datetime = Column(DateTime(timezone=False), nullable=False)
+    submission_datetime = Column(DateTime(timezone=True), nullable=False)
     language = Column(Enum(LanguageEnum), nullable=False)
     competition_id = Column(Integer, nullable=False)
 
@@ -113,7 +113,7 @@ class ApplicationApplicant(BaseAbstractModel):
     second_name = Column(String(255), nullable=True)
     last_name = Column(String(255), nullable=True)
     full_name = Column(String(255), nullable=True)
-    birth_date = Column(DateTime(timezone=False), nullable=True)
+    birth_date = Column(DateTime(timezone=True), nullable=True)
     email = Column(String, nullable=True)
     gender_id = Column(Integer, nullable=True)  # FK to ref_app
     phone = Column(String(20), nullable=True)
@@ -138,8 +138,8 @@ class ApplicationEducation(BaseAbstractModel):
     degree_id = Column(Integer, nullable=True)  # FK to ref_app
     country_id = Column(Integer, nullable=True)  # FK to ref_app
     city_id = Column(Integer, nullable=True)  # FK to ref_app
-    start_date = Column(DateTime(timezone=False), nullable=True)
-    end_date = Column(DateTime(timezone=False), nullable=True)
+    start_date = Column(DateTime(timezone=True), nullable=True)
+    end_date = Column(DateTime(timezone=True), nullable=True)
     additional_info = Column(String(255), nullable=True)
 
     application = relationship("Application", back_populates="education")
@@ -152,8 +152,8 @@ class ApplicationWorkActivity(BaseAbstractModel):
     application_uuid = Column(String(255), ForeignKey("application.uuid"), nullable=False)
     organization_name = Column(String(255), nullable=True)
     position_id = Column(Integer, nullable=False)  # FK to ref_app
-    start_date = Column(DateTime(timezone=False), nullable=True)  # от себя добавил
-    end_date = Column(DateTime(timezone=False), nullable=True)  # от себя добавил
+    start_date = Column(DateTime(timezone=True), nullable=True)  # от себя добавил
+    end_date = Column(DateTime(timezone=True), nullable=True)  # от себя добавил
     actual_work = Column(Boolean, nullable=True)
 
     application = relationship("Application", back_populates="work_activity")
@@ -166,8 +166,8 @@ class ApplicationCertificate(BaseAbstractModel):
     application_uuid = Column(String(255), ForeignKey("application.uuid"), nullable=False)
     topic = Column(String(255), nullable=True)
     issued_by = Column(String(255), nullable=True)
-    start_date = Column(DateTime(timezone=False), nullable=True)
-    end_date = Column(DateTime(timezone=False), nullable=True)
+    start_date = Column(DateTime(timezone=True), nullable=True)
+    end_date = Column(DateTime(timezone=True), nullable=True)
     country_id = Column(Integer, nullable=True)  # FK to ref_app
     city_id = Column(Integer, nullable=True)  # FK to ref_app
     additional_info = Column(String(255), nullable=True)
@@ -182,7 +182,7 @@ class ApplicationReward(BaseAbstractModel):
     application_uuid = Column(String(255), ForeignKey("application.uuid"), nullable=False)
     incentive_type = Column(Integer, nullable=True)  # FK to incentive_type?
     issued_by = Column(String(255), nullable=True)
-    date = Column(DateTime(timezone=False), nullable=True)
+    date = Column(DateTime(timezone=True), nullable=True)
     country_id = Column(Integer, nullable=True)  # FK to ref_app
     city_id = Column(Integer, nullable=True)  # FK to ref_app
     additional_info = Column(String(255), nullable=True)
@@ -198,7 +198,7 @@ class ApplicationAcademicDegree(BaseAbstractModel):
     qualification_degree_id = Column(Integer, nullable=True)  # FK to ref_app
     topic = Column(String(255), nullable=True)
     issued_by = Column(String(255), nullable=True)
-    date = Column(DateTime(timezone=False), nullable=True)
+    date = Column(DateTime(timezone=True), nullable=True)
     country_id = Column(Integer, nullable=True)  # FK to ref_app
     city_id = Column(Integer, nullable=True)  # FK to ref_app
     additional_info = Column(String(255), nullable=True)
