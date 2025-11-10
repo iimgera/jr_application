@@ -1,5 +1,6 @@
 import httpx
 from src.core.config import settings
+from fastapi import HTTPException
 
 
 class ReferenceService:
@@ -16,3 +17,19 @@ class ReferenceService:
             response = await client.get(f"{settings.REFERENCE_API_BASE}/statuses/{status_id}")
             response.raise_for_status()
             return response.json()
+
+    @staticmethod
+    async def get_position(position_type_id: int) -> dict:
+        url = f"{settings.REFERENCE_API_BASE}/position_types/{position_type_id}"
+        async with httpx.AsyncClient() as client:
+            try:
+                resp = await client.get(url)
+                if resp.status_code == 404:
+                    raise HTTPException(status_code=400, detail=f"Position with id={position_type_id} not found in reference service")
+                resp.raise_for_status()
+                return resp.json()
+            except httpx.HTTPStatusError as e:
+                raise HTTPException(status_code=502, detail=f"Reference service error: {e}")
+            except Exception as e:
+                raise HTTPException(status_code=502, detail=f"Reference service unreachable: {e}")
+

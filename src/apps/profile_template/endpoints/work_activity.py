@@ -11,6 +11,7 @@ from src.services.base_service import BaseService
 from fastapi.responses import JSONResponse, Response
 from fastapi import status
 from src.services.pagination import PaginationService, PageSchema
+from src.services.reference import ReferenceService
 
 work_activity_router = APIRouter(tags=["Profile WorkActivity API"])
 
@@ -28,6 +29,7 @@ async def get_work_activity(uuid: str, db: AsyncSession = Depends(get_db)):
 
 @work_activity_router.post("/public/work_activities")
 async def create_work_activity(work_activity: WorkActivityCreate, db: AsyncSession = Depends(get_db)):
+    await ReferenceService.get_position(work_activity.position_id)
     await BaseService(db, WorkActivity).create_item(work_activity)
     return JSONResponse(status_code=status.HTTP_201_CREATED, content={"message": "WorkActivity created"})
 
