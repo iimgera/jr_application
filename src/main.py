@@ -18,10 +18,11 @@ from src.apps.application.endpoints.application_speaker import router as applica
 from src.apps.profile_template.endpoints.education import router as education_router
 from src.apps.generate_document.endpoints import generate_doc_router
 from src.apps.profile_template.endpoints.work_activity import work_activity_router
+from src.apps.profile_template.endpoints.certificate import router as certificate_router
+from src.apps.profile_template.endpoints.reward import router as reward_router
+
 from fastapi.middleware.cors import CORSMiddleware
 from src.core.config import settings
-
-from src.apps.profile_template.endpoints.certificate import router as certificate_router
 
 
 if settings.IS_PRODUCTION:
@@ -58,6 +59,7 @@ app.include_router(work_activity_router, prefix="/api/v1")
 app.include_router(generate_doc_router, prefix="/api/v1")
 
 app.include_router(certificate_router, prefix="/api/v1")
+app.include_router(reward_router, prefix="/api/v1")
 
 
 # CORS settings
