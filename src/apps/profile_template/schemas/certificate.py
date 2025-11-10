@@ -1,7 +1,6 @@
 from datetime import date
 from typing import Optional
-
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class CertificateBase(BaseModel):
@@ -12,6 +11,19 @@ class CertificateBase(BaseModel):
     country_id: int
     city_id: int
     additional_info: Optional[str] = Field(default=None, max_length=255)
+
+    @model_validator(mode="after")
+    def validate_dates(self, values):
+        start = values.start_date
+        end = values.end_date
+        today = date.today()
+
+        if end is not None:
+            if end < start:
+                raise ValueError("end_date cannot be earlier than the start date.")
+            if end > today:
+                raise ValueError("end_date cannot be later than today's date.")
+        return values
 
 
 class CertificateCreate(CertificateBase):
