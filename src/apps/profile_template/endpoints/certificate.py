@@ -1,5 +1,5 @@
 from fastapi.responses import JSONResponse
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.apps.profile_template.models import Certificate
@@ -7,6 +7,7 @@ from src.apps.profile_template.schemas.certificate import CertificateResponse, C
 from src.dependencies.database import get_db
 from src.services.base_service import BaseService
 from src.services.pagination import PageSchema, PaginationService
+from src.services.reference import ReferenceService
 
 router = APIRouter(tags=['Profile Certificates API'])
 
@@ -22,18 +23,34 @@ async def list_certificates(
         db: AsyncSession = Depends(get_db)
 ):
     query = await BaseService(db, Certificate).get_all(search, page=page, limit=limit)
-    return await PaginationService(db, query, page, limit).paginate()
+    result = await PaginationService(db, query, page, limit).paginate()
+
+    for item in result["items"]:
+        item["country"] = await ReferenceService.get_country(item["country_id"])
+        item["city"] = await ReferenceService.get_city(item["city_id"])
+
+    return result
 
 
 @router.get(
     "/public/certificates/{certificate_uuid}",
     response_model=CertificateResponse
 )
-async def get_certificates(
+async def get_certificate(
         certificate_uuid: str,
         db: AsyncSession = Depends(get_db)
 ):
-    return await BaseService(db, Certificate).get_by_id(Certificate, certificate_uuid)
+    certificate = await BaseService(db, Certificate).get_by_id(Certificate, certificate_uuid)
+    if not certificate:
+        raise HTTPException(status_code=404, detail="Certificate not found")
+
+    country = await ReferenceService.get_country(certificate.country_id)
+    city = await ReferenceService.get_city(certificate.city_id)
+
+    response = certificate.__dict__
+    response["country"] = country
+    response["city"] = city
+    return response
 
 
 @router.post(
