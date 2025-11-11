@@ -33,3 +33,15 @@ class ReferenceService:
             except Exception as e:
                 raise HTTPException(status_code=502, detail=f"Reference service unreachable: {e}")
 
+    @staticmethod
+    async def get_positions() -> list:
+        url = f"{settings.REFERENCE_API_BASE}/position_types_dict"
+        async with httpx.AsyncClient() as client:
+            try:
+                resp = await client.get(url)
+                resp.raise_for_status()
+                return resp.json()
+            except httpx.HTTPStatusError as e:
+                raise HTTPException(status_code=502, detail=f"Reference service error: {e}")
+            except Exception as e:
+                raise HTTPException(status_code=502, detail=f"Reference service unreachable: {e}")

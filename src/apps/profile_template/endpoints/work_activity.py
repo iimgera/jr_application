@@ -36,6 +36,7 @@ async def create_work_activity(work_activity: WorkActivityCreate, db: AsyncSessi
 
 @router.patch("/public/work_activities/{uuid}")
 async def update_work_activity(uuid: str, work_activity: WorkActivityUpdate, db: AsyncSession = Depends(get_db)):
+    await ReferenceService.get_position(work_activity.position_id)
     await BaseService(db, WorkActivity).update_item(uuid, work_activity)
     return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "WorkActivity updated"})
 

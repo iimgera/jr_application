@@ -1,6 +1,6 @@
 from pydantic import BaseModel, model_validator
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Dict
 
 
 class WorkActivityBase(BaseModel):
@@ -41,6 +41,7 @@ class WorkActivityResponse(WorkActivityBase):
     uuid: str
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
+    position: Optional[Dict] = None
 
     class Config:
         from_attributes = True

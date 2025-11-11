@@ -32,6 +32,7 @@ class Application(BaseAbstractModel):
     status = Column(Enum(ApplicationStatusEnum), nullable=True)
     submission_datetime = Column(DateTime(timezone=True), nullable=False)
     language = Column(Enum(LanguageEnum), nullable=False)
+    user_id = Column(Integer, nullable=False)  # FK to user service
     competition_id = Column(Integer, nullable=False)
 
     speaker = relationship("ApplicationSpeaker", back_populates="application")
