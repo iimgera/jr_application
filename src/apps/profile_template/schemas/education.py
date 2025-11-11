@@ -13,6 +13,9 @@ class EducationBaseSchema(BaseModel):
     end_date: date
     additional_info: str
 
+    class Config:
+        from_attributes = True
+
 
 class EducationResponse(EducationBaseSchema):
     uuid: str

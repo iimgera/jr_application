@@ -5,7 +5,6 @@ from sqlalchemy.future import select
 from src.database.base import Base
 from sqlalchemy.inspection import inspect
 from sqlalchemy.orm import selectinload
-from sqlalchemy.exc import IntegrityError
 
 
 class BaseService:
@@ -44,6 +43,7 @@ class BaseService:
         try:
             await self.db.commit()
             await self.db.refresh(obj)
+            return obj
         except Exception as e:
             await self.db.rollback()
             raise HTTPException(status_code=400, detail=f"{self.model.__name__} error {e}")
@@ -73,7 +73,7 @@ class BaseService:
 
     async def soft_delete(self, item_uuid: str):
         obj = await self.get_by_id(self.model, item_uuid)
-        obj.is_active = False
+        obj.soft_delete()
         await self.db.commit()
         await self.db.refresh(obj)
         return obj
