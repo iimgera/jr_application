@@ -115,6 +115,15 @@ class FileService:
                 f"Storage responded {response.status_code}: {response.text[:300]}"
             )
 
+    async def get_attachments(self, object_id: str, model_type: str):
+        result = await self.db.execute(
+            select(Attachment)
+            .where(Attachment.object_id == object_id)
+            .where(Attachment.model_type == model_type)
+        )
+        attachments = result.scalars().all()
+        return attachments
+
     async def save_attachments(
             self,
             files: Iterable[UploadFile],

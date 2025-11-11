@@ -8,6 +8,12 @@ from src.dependencies.database import get_db
 router = APIRouter(tags=["Attachment API"])
 
 
+@router.get("/public/attachments/{object_id}/{model_type}")
+async def get_attachments(object_id: str, model_type: str, db: AsyncSession = Depends(get_db)):
+    file_service = FileService(db)
+    return await file_service.get_attachments(object_id, model_type)
+
+
 @router.patch("/public/attachments/{object_name:path}")
 async def update_attachments(object_name: str, file: UploadFile, db: AsyncSession = Depends(get_db)):
     file_service = FileService(db)
