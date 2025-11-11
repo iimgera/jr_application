@@ -14,8 +14,8 @@ class Education(BaseAbstractModel):
     degree_id = Column(Integer, nullable=True)
     country_id = Column(Integer, nullable=True)
     city_id = Column(Integer, nullable=True)
-    start_date = Column(DateTime(timezone=True), nullable=True)
-    end_date = Column(DateTime(timezone=True), nullable=True)
+    start_date = Column(Date, nullable=True)
+    end_date = Column(Date, nullable=True)
     additional_info = Column(String(255), nullable=True)
 
 
@@ -27,8 +27,8 @@ class WorkActivity(BaseAbstractModel):
     department_name = Column(String(255), nullable=True)
     user_id = Column(Integer, nullable=False)  # FK to person
     position_id = Column(Integer, nullable=False)  # FK to ref_app
-    start_date = Column(DateTime(timezone=True), nullable=True)  # от себя добавил
-    end_date = Column(DateTime(timezone=True), nullable=True)  # от себя добавил
+    start_date = Column(Date, nullable=True)  # от себя добавил
+    end_date = Column(Date, nullable=True)  # от себя добавил
     actual_work = Column(Boolean, nullable=True)
 
 
