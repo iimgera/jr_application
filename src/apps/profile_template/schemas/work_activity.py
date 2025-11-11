@@ -39,8 +39,8 @@ class WorkActivityUpdate(WorkActivityBase):
 
 class WorkActivityResponse(WorkActivityBase):
     uuid: str
-    created_at: Optional[datetime] = None
-    updated_at: Optional[datetime] = None
+    created_at: Optional[date] = None
+    updated_at: Optional[date] = None
     position: Optional[Dict] = None
 
     class Config:
