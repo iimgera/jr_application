@@ -1,5 +1,5 @@
 from pydantic import BaseModel, model_validator
-from datetime import datetime
+from datetime import date
 from typing import Optional, Dict
 
 
@@ -8,8 +8,8 @@ class WorkActivityBase(BaseModel):
     department_name: Optional[str] = None
     user_id: int
     position_id: int
-    start_date: datetime
-    end_date: Optional[datetime] = None
+    start_date: date
+    end_date: Optional[date] = None
     actual_work: bool
 
 
@@ -39,8 +39,8 @@ class WorkActivityUpdate(WorkActivityBase):
 
 class WorkActivityResponse(WorkActivityBase):
     uuid: str
-    created_at: Optional[datetime] = None
-    updated_at: Optional[datetime] = None
+    created_at: Optional[date] = None
+    updated_at: Optional[date] = None
     position: Optional[Dict] = None
 
     class Config:
