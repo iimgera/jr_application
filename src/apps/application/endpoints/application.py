@@ -19,9 +19,9 @@ async def list_applications(page: int = 1, limit: int = 20, search: str = None, 
 
 
 @router.post("/public/applications", tags=["Public API"], response_model=ApplicationResponse, status_code=201)
-async def create_application(application: ApplicationCreate, db: AsyncSession = Depends(get_db), user_id: int = Depends(get_current_user_id)):
+async def create_application(application: ApplicationCreate, db: AsyncSession = Depends(get_db)):
     service = ApplicationService(db)
-    return await service.create_application(application, user_id)
+    return await service.create_application(application)
 
 
 @router.patch("/public/applications/{application_uuid}", tags=["Public API"], response_model=ApplicationResponse)

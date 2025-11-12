@@ -35,12 +35,11 @@ class ApplicationService:
         pagination = PaginationService(self.db, query, page, limit)
         return await pagination.paginate()
 
-    async def create_application(self, application: ApplicationCreate, user_id: int) -> Application:
+    async def create_application(self, application: ApplicationCreate) -> Application:
         new_application = Application(
             **application.model_dump(exclude={"rules"}),
             number=self.generate_number(),
-            status=ApplicationStatusEnum.created.value,
-            user_id=user_id
+            status=ApplicationStatusEnum.created.value
         )
 
         self.db.add(new_application)
