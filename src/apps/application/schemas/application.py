@@ -1,5 +1,7 @@
 from datetime import datetime
 from pydantic import BaseModel, Field
+from typing import Optional, List
+from src.apps.application.schemas.application_rule import ApplicationRuleCreate
 
 
 class ApplicationBaseSchema(BaseModel):
@@ -17,7 +19,7 @@ class ApplicationResponse(ApplicationBaseSchema):
 
 
 class ApplicationCreate(ApplicationBaseSchema):
-    pass
+    rules: Optional[List[ApplicationRuleCreate]] = None
 
 
 class ApplicationUpdate(ApplicationBaseSchema):

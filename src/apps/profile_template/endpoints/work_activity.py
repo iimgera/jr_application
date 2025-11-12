@@ -1,5 +1,9 @@
-from fastapi import APIRouter, Depends
+from typing import List
+
+from fastapi import APIRouter, Depends, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.apps.attachment.service import parse_form, FileService
 from src.apps.profile_template.models import WorkActivity
 from src.dependencies.database import get_db
 from src.apps.profile_template.schemas.work_activity import (
@@ -28,9 +32,23 @@ async def get_work_activity(uuid: str, db: AsyncSession = Depends(get_db)):
 
 
 @router.post("/public/work_activities")
-async def create_work_activity(work_activity: WorkActivityCreate, db: AsyncSession = Depends(get_db)):
+async def create_work_activity(
+        work_activity: WorkActivityCreate = Depends(parse_form(WorkActivityCreate)),
+        files: List[UploadFile] = File(None),
+        db: AsyncSession = Depends(get_db)
+):
     await ReferenceService.get_position(work_activity.position_id)
-    await BaseService(db, WorkActivity).create_item(work_activity)
+    work_activity_obj = await BaseService(db, WorkActivity).create_item(work_activity)
+
+    if files:
+        file_service = FileService(db)
+        await file_service.save_attachments(
+            files=files,
+            model_type="work_activity",
+            object_id=work_activity_obj.uuid,
+            user_id=work_activity.user_id,
+            attachment_type_id=1,
+        )
     return JSONResponse(status_code=status.HTTP_201_CREATED, content={"message": "WorkActivity created"})
 
 

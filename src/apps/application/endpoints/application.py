@@ -6,6 +6,7 @@ from src.apps.application.schemas.application import ApplicationResponse, Applic
 from src.apps.application.schemas.application import ApplicationCreate
 from src.apps.application.application_service import ApplicationService
 from src.dependencies.database import get_db
+from src.dependencies.auth import get_current_user_id, get_current_user_data
 from src.services.pagination import PageSchema
 
 router = APIRouter()
@@ -18,9 +19,9 @@ async def list_applications(page: int = 1, limit: int = 20, search: str = None, 
 
 
 @router.post("/public/applications", tags=["Public API"], response_model=ApplicationResponse, status_code=201)
-async def create_application(application: ApplicationCreate, db: AsyncSession = Depends(get_db)):
+async def create_application(application: ApplicationCreate, db: AsyncSession = Depends(get_db), user_id: int = Depends(get_current_user_id)):
     service = ApplicationService(db)
-    return await service.create_application(application)
+    return await service.create_application(application, user_id)
 
 
 @router.patch("/public/applications/{application_uuid}", tags=["Public API"], response_model=ApplicationResponse)

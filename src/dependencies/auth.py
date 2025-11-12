@@ -34,3 +34,37 @@
 #             detail="Недостаточно прав для выполнения операции!"  # "Insufficient privileges to perform this operation!"
 #         )
 #     return _current_user
+
+from fastapi import Request, HTTPException, status
+from jose import JWTError, jwt
+from typing import Dict, Any
+from src.core.config import settings
+
+
+async def get_current_user_data(request: Request) -> Dict[str, Any]:
+    auth_header = request.headers.get("Authorization")
+    if not auth_header or not auth_header.startswith("Bearer "):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authorization header missing or invalid")
+    token = auth_header.split(" ", 1)[1]
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+    except JWTError as e:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=f"Invalid token: {e}")
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not decode token")
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token payload")
+    user_id = payload.get("sub") or payload.get("user_id") or payload.get("id") or payload.get("userId")
+    if user_id is not None:
+        payload.setdefault("id", user_id)
+    return payload
+
+async def get_current_user_id(request: Request) -> int:
+    payload = await get_current_user_data(request)
+    user_id = payload.get("id")
+    if user_id is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User id not found in token")
+    try:
+        return int(user_id)
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid user id in token")
