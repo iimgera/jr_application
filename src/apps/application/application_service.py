@@ -3,7 +3,7 @@ from fastapi import HTTPException
 from sqlalchemy import or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from src.apps.application.models import Application, ApplicationStatusEnum, ApplicationHistory
+from src.apps.application.models import Application, ApplicationStatusEnum, ApplicationHistory, ApplicationRule
 from src.apps.application.schemas.application import ApplicationCreate, ApplicationUpdate
 from src.services.pagination import PaginationService
 
@@ -35,18 +35,29 @@ class ApplicationService:
         pagination = PaginationService(self.db, query, page, limit)
         return await pagination.paginate()
 
-    async def create_application(self, application: ApplicationCreate) -> Application:
-        """Создание заявки"""
+    async def create_application(self, application: ApplicationCreate, user_id: int) -> Application:
         new_application = Application(
-            **application.model_dump(),
+            **application.model_dump(exclude={"rules"}),
             number=self.generate_number(),
-            status=ApplicationStatusEnum.created.value  # сохраняем строку
+            status=ApplicationStatusEnum.created.value,
+            user_id=user_id
         )
 
         self.db.add(new_application)
         try:
             await self.db.commit()
             await self.db.refresh(new_application)
+
+            if application.rules:
+                for rule in application.rules:
+                    ar = ApplicationRule(
+                        application_uuid=new_application.uuid,
+                        text_ru=rule.text_ru,
+                        text_ky=rule.text_ky,
+                        is_agree=rule.is_agree
+                    )
+                    self.db.add(ar)
+                await self.db.commit()
 
             history = ApplicationHistory(
                 application_uuid=new_application.uuid,

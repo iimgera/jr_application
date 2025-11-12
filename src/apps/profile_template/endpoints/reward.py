@@ -29,7 +29,7 @@ async def list_rewards(
     "/public/rewards/{reward_uuid}",
     response_model=RewardResponse
 )
-async def get_rewards(
+async def get_reward(
         reward_uuid: str,
         db: AsyncSession = Depends(get_db)
 ):

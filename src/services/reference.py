@@ -45,3 +45,51 @@ class ReferenceService:
                 raise HTTPException(status_code=502, detail=f"Reference service error: {e}")
             except Exception as e:
                 raise HTTPException(status_code=502, detail=f"Reference service unreachable: {e}")
+
+    @staticmethod
+    async def get_country(country_id: int) -> dict:
+        url = f"{settings.REFERENCE_API_BASE}/countries/{country_id}"
+        async with httpx.AsyncClient() as client:
+            try:
+                resp = await client.get(url)
+                if resp.status_code == 404:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"Country with id={country_id} not found in reference service"
+                    )
+                resp.raise_for_status()
+                return resp.json()
+            except httpx.HTTPStatusError as e:
+                raise HTTPException(
+                    status_code=502,
+                    detail=f"Reference service error: {e}"
+                )
+            except Exception as e:
+                raise HTTPException(
+                    status_code=502,
+                    detail=f"Reference service unreachable: {e}"
+                )
+
+    @staticmethod
+    async def get_city(city_id: int) -> dict:
+        url = f"{settings.REFERENCE_API_BASE}/cities/{city_id}"
+        async with httpx.AsyncClient() as client:
+            try:
+                resp = await client.get(url)
+                if resp.status_code == 404:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"City with id={city_id} not found in reference service"
+                    )
+                resp.raise_for_status()
+                return resp.json()
+            except httpx.HTTPStatusError as e:
+                raise HTTPException(
+                    status_code=502,
+                    detail=f"Reference service error: {e}"
+                )
+            except Exception as e:
+                raise HTTPException(
+                    status_code=502,
+                    detail=f"Reference service unreachable: {e}"
+                )
