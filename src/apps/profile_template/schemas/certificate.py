@@ -1,32 +1,14 @@
 from datetime import date
 from typing import Optional
-from pydantic import BaseModel, Field, model_validator, ConfigDict
-
-
-class CountrySchema(BaseModel):
-    model_config = ConfigDict(extra='ignore')
-
-    id: int
-    name_ky: str
-    name_ru: str
-    is_active: bool
-
-
-class CitySchema(BaseModel):
-    model_config = ConfigDict(extra='ignore')
-
-    id: int
-    name_ky: str
-    name_ru: str
-    is_active: bool
+from pydantic import BaseModel, Field, model_validator
 
 
 class CertificateBase(BaseModel):
     topic: str
     issued_by: str
     user_id: Optional[int] = None
-    country_id: Optional[int] = None
-    city_id: Optional[int] = None
+    country_id: int
+    city_id: int
     start_date: date
     end_date: Optional[date] = None
     additional_info: Optional[str] = Field(default=None, max_length=255)
@@ -34,14 +16,15 @@ class CertificateBase(BaseModel):
 
 class CertificateCreate(CertificateBase):
     user_id: int
-    country_id: int
-    city_id: int
 
     @model_validator(mode="after")
     def validate_dates(self):
         start = self.start_date
         end = self.end_date
         today = date.today()
+
+        if start > today:
+            raise ValueError("start_date cannot be in the future")
 
         if end is not None:
             if end < start:
@@ -51,26 +34,33 @@ class CertificateCreate(CertificateBase):
         return self
 
 
-class CertificateUpdate(CertificateBase):
+class CertificateUpdate(BaseModel):
+    topic: Optional[str] = None
+    issued_by: Optional[str] = None
+    user_id: Optional[int] = None
+    country_id: Optional[int] = None
+    city_id: Optional[int] = None
+    start_date: Optional[date] = None
+    end_date: Optional[date] = None
+    additional_info: Optional[str] = Field(default=None, max_length=255)
+
     @model_validator(mode="after")
     def validate_dates(self):
         start = self.start_date
         end = self.end_date
         today = date.today()
 
+        if start is not None and start > today:
+            raise ValueError("start_date cannot be in the future")
+
         if end is not None:
-            if end < start:
-                raise ValueError("end_date cannot be earlier than the start date.")
             if end > today:
                 raise ValueError("end_date cannot be later than today's date.")
+            if start is not None and end < start:
+                raise ValueError("end_date cannot be earlier than the start date.")
         return self
 
 
 class CertificateResponse(CertificateBase):
     uuid: str
-    country_id: Optional[int] = Field(default=None, exclude=True)
-    city_id: Optional[int] = Field(default=None, exclude=True)
-    country: Optional[CountrySchema] = None
-    city: Optional[CitySchema] = None
-
-    model_config = {"from_attributes": True}
+    user_id: int

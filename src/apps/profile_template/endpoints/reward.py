@@ -1,7 +1,6 @@
 from typing import List
-
 from fastapi.responses import JSONResponse
-from fastapi import APIRouter, Depends, status, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, status, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.apps.attachment.service import parse_form, FileService
@@ -10,7 +9,7 @@ from src.apps.profile_template.schemas.reward import RewardResponse, RewardCreat
 from src.dependencies.database import get_db
 from src.services.base_service import BaseService
 from src.services.pagination import PageSchema, PaginationService
-from src.services.reference import ReferenceService
+
 
 router = APIRouter(tags=['Profile Rewards API'])
 
@@ -26,15 +25,7 @@ async def list_rewards(
         db: AsyncSession = Depends(get_db)
 ):
     query = await BaseService(db, Reward).get_all(search, page=page, limit=limit)
-    result = await PaginationService(db, query, page, limit).paginate()
-
-    for item in result["results"]:
-        if item.get("country_id"):
-            item["country"] = await ReferenceService.get_country(item["country_id"])
-        if item.get("city_id"):
-            item["city"] = await ReferenceService.get_city(item["city_id"])
-
-    return result
+    return await PaginationService(db, query, page, limit).paginate()
 
 
 @router.get(
@@ -45,17 +36,7 @@ async def get_reward(
         reward_uuid: str,
         db: AsyncSession = Depends(get_db)
 ):
-    reward = await BaseService(db, Reward).get_by_id(reward_uuid)
-    if not reward:
-        raise HTTPException(status_code=404, detail="Reward not found")
-
-    country = await ReferenceService.get_country(reward.country_id)
-    city = await ReferenceService.get_city(reward.city_id)
-
-    response = reward.__dict__
-    response["country"] = country
-    response["city"] = city
-    return response
+    return await BaseService(db, Reward).get_by_id(Reward, reward_uuid)
 
 
 @router.post(
