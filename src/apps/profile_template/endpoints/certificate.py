@@ -1,7 +1,9 @@
+from typing import List
 from fastapi.responses import JSONResponse
-from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi import APIRouter, Depends, status, HTTPException, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.apps.attachment.service import parse_form, FileService
 from src.apps.profile_template.models import Certificate
 from src.apps.profile_template.schemas.certificate import CertificateResponse, CertificateCreate, CertificateUpdate
 from src.dependencies.database import get_db
@@ -25,9 +27,11 @@ async def list_certificates(
     query = await BaseService(db, Certificate).get_all(search, page=page, limit=limit)
     result = await PaginationService(db, query, page, limit).paginate()
 
-    for item in result["items"]:
-        item["country"] = await ReferenceService.get_country(item["country_id"])
-        item["city"] = await ReferenceService.get_city(item["city_id"])
+    for item in result["results"]:
+        if item.get("country_id"):
+            item["country"] = await ReferenceService.get_country(item["country_id"])
+        if item.get("city_id"):
+            item["city"] = await ReferenceService.get_city(item["city_id"])
 
     return result
 
@@ -57,10 +61,22 @@ async def get_certificate(
     "/public/certificates",
 )
 async def create_certificate(
-        certificate: CertificateCreate,
+        certificate: CertificateCreate = Depends(parse_form(CertificateCreate)),
+        files: List[UploadFile] = File(None),
         db: AsyncSession = Depends(get_db)
 ):
-    await BaseService(db, Certificate).create_item(certificate)
+    certificate_obj = await BaseService(db, Certificate).create_item(certificate)
+
+    if files:
+        file_service = FileService(db)
+        await file_service.save_attachments(
+            files=files,
+            model_type="certificate",
+            object_id=certificate_obj.uuid,
+            user_id=certificate.user_id,
+            attachment_type_id=1,
+        )
+
     return JSONResponse(
         status_code=status.HTTP_201_CREATED,
         content={"message": "Certificate created"}
