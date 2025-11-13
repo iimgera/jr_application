@@ -25,10 +25,10 @@ class WorkActivity(BaseAbstractModel):
     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
     organization_name = Column(String(255), nullable=True)
     department_name = Column(String(255), nullable=True)
-    user_id = Column(Integer, nullable=False)  # FK to person
-    position_id = Column(Integer, nullable=False)  # FK to ref_app
-    start_date = Column(Date, nullable=True)  # от себя добавил
-    end_date = Column(Date, nullable=True)  # от себя добавил
+    user_id = Column(Integer, nullable=False)
+    position_id = Column(Integer, nullable=False)
+    start_date = Column(Date, nullable=True)
+    end_date = Column(Date, nullable=True)
     actual_work = Column(Boolean, nullable=True)
 
 
@@ -56,6 +56,22 @@ class Reward(BaseAbstractModel):
     date = Column(Date, nullable=True)
     country_id = Column(Integer, nullable=True)
     city_id = Column(Integer, nullable=True)
+    additional_info = Column(String(255), nullable=True)
+
+
+class Relative(BaseAbstractModel):
+    __tablename__ = "relative"
+
+    uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
+    pin = Column(String(255), nullable=True, unique=True)
+    citizenship_id = Column(Integer, nullable=True)
+    first_name = Column(String(255), nullable=True)
+    second_name = Column(String(255), nullable=True)
+    last_name = Column(String(255), nullable=True)
+    full_name = Column(String(255), nullable=True)
+    gender_id = Column(Integer, nullable=True)
+    employment_type_id = Column(Integer, nullable=True)
+    relationship_type_id = Column(Integer, nullable=True)
     additional_info = Column(String(255), nullable=True)
 
 
