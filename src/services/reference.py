@@ -19,13 +19,11 @@ class ReferenceService:
             return response.json()
 
     @staticmethod
-    async def get_position(position_type_id: int) -> dict:
-        url = f"{settings.REFERENCE_API_BASE}/position_types/{position_type_id}"
+    async def get_reference_dict(name: str) -> list:
+        url = f"{settings.REFERENCE_API_BASE}/{name}_dict"
         async with httpx.AsyncClient() as client:
             try:
                 resp = await client.get(url)
-                if resp.status_code == 404:
-                    raise HTTPException(status_code=400, detail=f"Position with id={position_type_id} not found in reference service")
                 resp.raise_for_status()
                 return resp.json()
             except httpx.HTTPStatusError as e:
@@ -34,11 +32,13 @@ class ReferenceService:
                 raise HTTPException(status_code=502, detail=f"Reference service unreachable: {e}")
 
     @staticmethod
-    async def get_positions() -> list:
-        url = f"{settings.REFERENCE_API_BASE}/position_types_dict"
+    async def get_reference_item(name: str, item_id: int) -> dict:
+        url = f"{settings.REFERENCE_API_BASE}/{name}/{item_id}"
         async with httpx.AsyncClient() as client:
             try:
                 resp = await client.get(url)
+                if resp.status_code == 404:
+                    raise HTTPException(status_code=400, detail=f"Reference item {name} with id={item_id} not found")
                 resp.raise_for_status()
                 return resp.json()
             except httpx.HTTPStatusError as e:

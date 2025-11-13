@@ -64,7 +64,7 @@ async def list_work_activity(page: int = 1, limit: int = 20, search: str = None,
     query = await BaseService(db, WorkActivity).get_all(search, page=page, limit=limit)
     paginated = await PaginationService(db, query, page, limit).paginate()
     try:
-        positions = await ReferenceService.get_positions()
+        positions = await ReferenceService.get_reference_dict(name="position_types")
         positions_map = _positions_to_map(positions)
     except HTTPException:
         positions_map = {}
@@ -86,14 +86,14 @@ async def get_work_activity(uuid: str, db: AsyncSession = Depends(get_db)):
 
 @router.post("/public/work_activities")
 async def create_work_activity(work_activity: WorkActivityCreate, db: AsyncSession = Depends(get_db)):
-    await ReferenceService.get_position(work_activity.position_id)
+    await ReferenceService.get_reference_item("position_types", work_activity.position_id)
     await BaseService(db, WorkActivity).create_item(work_activity)
     return JSONResponse(status_code=status.HTTP_201_CREATED, content={"message": "WorkActivity created"})
 
 
 @router.patch("/public/work_activities/{uuid}")
 async def update_work_activity(uuid: str, work_activity: WorkActivityUpdate, db: AsyncSession = Depends(get_db)):
-    await ReferenceService.get_position(work_activity.position_id)
+    await ReferenceService.get_reference_item("position_types", work_activity.position_id)
     await BaseService(db, WorkActivity).update_item(uuid, work_activity)
     return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "WorkActivity updated"})
 

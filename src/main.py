@@ -19,6 +19,7 @@ from src.apps.profile_template.endpoints.education import router as education_ro
 from src.apps.profile_template.endpoints.work_activity import router as work_activity_router
 from src.apps.profile_template.endpoints.certificate import router as certificate_router
 from src.apps.profile_template.endpoints.reward import router as reward_router
+from src.apps.profile_template.endpoints.relative import router as relative_router
 from src.apps.generate_document.endpoints import generate_doc_router
 from src.apps.attachment.endpoints import router as attachment_router
 from fastapi.middleware.cors import CORSMiddleware
@@ -57,6 +58,7 @@ app.include_router(education_router, prefix="/api/v1")
 app.include_router(work_activity_router, prefix="/api/v1")
 app.include_router(certificate_router, prefix="/api/v1")
 app.include_router(reward_router, prefix="/api/v1")
+app.include_router(relative_router, prefix="/api/v1")
 
 
 # Attachment Routers
