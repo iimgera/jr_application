@@ -20,6 +20,9 @@ class RelativeBase(BaseModel):
 
 class RelativeResponse(RelativeBase):
     uuid: str
+    citizenships: Optional[dict] = None
+    employment_type: Optional[dict] = None
+    relationship_type: Optional[dict] = None
 
 
 class RelativeCreate(RelativeBase):
