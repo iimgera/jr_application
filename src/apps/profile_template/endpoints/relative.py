@@ -1,11 +1,9 @@
-from typing import Any, Dict
-
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi.responses import JSONResponse
 from fastapi import status
 
-from src.apps.profile_template.endpoints.work_activity import _positions_to_map
+from src.apps.profile_template.endpoints.work_activity import _reference_dict_to_map
 from src.dependencies.database import get_db
 from src.services.pagination import PageSchema, PaginationService
 from src.services.base_service import BaseService
@@ -18,47 +16,6 @@ from src.apps.profile_template.schemas.relative import (
 from src.services.reference import ReferenceService
 
 router = APIRouter(tags=["Profile Relatives API"])
-
-
-def _find_position_for_pid(pid: Any, positions: Any, positions_map: Dict[Any, Dict]) -> Dict | None:
-
-    if pid in positions_map:
-        return positions_map[pid]
-    try:
-        pid_str = str(pid)
-    except Exception:
-        pid_str = None
-    if pid_str and pid_str in positions_map:
-        return positions_map[pid_str]
-
-    if not positions:
-        return None
-
-    pos_list = positions
-    if isinstance(positions, dict):
-        for key in ("results", "data", "items"):
-            if key in positions and isinstance(positions[key], list):
-                pos_list = positions[key]
-                break
-        else:
-            pos_list = [positions]
-
-    if not isinstance(pos_list, (list, tuple)):
-        pos_list = [pos_list]
-
-    for p in pos_list:
-        if not isinstance(p, dict):
-            if p == pid or (pid_str is not None and str(p) == pid_str):
-                return {"id": p}
-            continue
-
-        for cand in ("id", "position_id", "uuid", "code", "value"):
-            val = p.get(cand)
-            if val is None:
-                continue
-            if val == pid or (pid_str is not None and str(val) == pid_str):
-                return p
-    return None
 
 
 @router.get("/public/relatives", response_model=PageSchema[RelativeResponse])
@@ -84,22 +41,19 @@ async def list_relatives(page: int = 1, limit: int = 20, search: str = None, db:
 
     maps = {}
     for field, task in tasks.items():
-        positions = task.result()
-        maps[field] = _positions_to_map(positions) if positions else {}
+        reference_dict = task.result()
+        maps[field] = _reference_dict_to_map(reference_dict) if reference_dict else {}
 
     for item in paginated.get("results", []):
         for field, (_name, out_key) in refs.items():
             pid = item.get(field)
-            pos = maps.get(field, {}).get(pid)
+            ref_map = maps.get(field, {})
+            pos = ref_map.get(pid)
             if pos is None:
-                raw = None
                 try:
-                    raw_task = tasks.get(field)
-                    raw = raw_task.result() if raw_task else None
+                    pos = ref_map.get(str(pid))
                 except Exception:
-                    raw = None
-                if pos is None and raw:
-                    pos = _find_position_for_pid(pid, raw, maps.get(field, {}))
+                    pos = None
             item[out_key] = pos
 
     return paginated

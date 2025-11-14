@@ -1,3 +1,5 @@
+from typing import Dict, Any
+
 import httpx
 from src.core.config import settings
 from fastapi import HTTPException
@@ -93,3 +95,43 @@ class ReferenceService:
                     status_code=502,
                     detail=f"Reference service unreachable: {e}"
                 )
+
+
+def _reference_dict_to_map(reference_dict: Any) -> Dict[Any, Dict]:
+    if not reference_dict:
+        return {}
+
+    if isinstance(reference_dict, dict):
+        for key in ("results", "data", "items"):
+            if key in reference_dict and isinstance(reference_dict[key], list):
+                reference_dict = reference_dict[key]
+                break
+        else:
+            if all(isinstance(v, dict) for v in reference_dict.values()):
+                m: Dict[Any, Dict] = {}
+                for k, v in reference_dict.items():
+                    m[k] = v
+                    try:
+                        ik = int(k)
+                    except Exception:
+                        ik = None
+                    if ik is not None:
+                        m[ik] = v
+                return m
+            reference_dict = [reference_dict]
+
+    if not isinstance(reference_dict, (list, tuple)) or isinstance(reference_dict, (str, bytes)):
+        reference_dict = [reference_dict]
+    m: Dict[Any, Dict] = {}
+    for p in reference_dict:
+        if isinstance(p, dict):
+            key = p.get("id")
+            if key is None:
+                for cand in ("id",):
+                    if cand in p:
+                        key = p[cand]
+                        break
+            m[key] = p
+        else:
+            m[p] = {"id": p}
+    return m

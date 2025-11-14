@@ -1,5 +1,3 @@
-from typing import Any, Dict
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,49 +12,9 @@ from src.services.base_service import BaseService
 from fastapi.responses import JSONResponse, Response
 from fastapi import status
 from src.services.pagination import PaginationService, PageSchema
-from src.services.reference import ReferenceService
+from src.services.reference import ReferenceService, _reference_dict_to_map
 
 router = APIRouter(tags=["Profile WorkActivity API"])
-
-
-def _positions_to_map(positions: Any) -> Dict[Any, Dict]:
-    if not positions:
-        return {}
-
-    if isinstance(positions, dict):
-        for key in ("results", "data", "items"):
-            if key in positions and isinstance(positions[key], list):
-                positions = positions[key]
-                break
-        else:
-            if all(isinstance(v, dict) for v in positions.values()):
-                m: Dict[Any, Dict] = {}
-                for k, v in positions.items():
-                    m[k] = v
-                    try:
-                        ik = int(k)
-                    except Exception:
-                        ik = None
-                    if ik is not None:
-                        m[ik] = v
-                return m
-            positions = [positions]
-
-    if not isinstance(positions, (list, tuple)) or isinstance(positions, (str, bytes)):
-        positions = [positions]
-    m: Dict[Any, Dict] = {}
-    for p in positions:
-        if isinstance(p, dict):
-            key = p.get("id")
-            if key is None:
-                for cand in ("id",):
-                    if cand in p:
-                        key = p[cand]
-                        break
-            m[key] = p
-        else:
-            m[p] = {"id": p}
-    return m
 
 
 @router.get("/public/work_activities", response_model=PageSchema[WorkActivityResponse])
@@ -65,7 +23,7 @@ async def list_work_activity(page: int = 1, limit: int = 20, search: str = None,
     paginated = await PaginationService(db, query, page, limit).paginate()
     try:
         positions = await ReferenceService.get_reference_dict(name="position_types")
-        positions_map = _positions_to_map(positions)
+        positions_map = _reference_dict_to_map(positions)
     except HTTPException:
         positions_map = {}
     except Exception:
