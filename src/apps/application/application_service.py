@@ -1,4 +1,6 @@
 import random
+from datetime import datetime
+
 from fastapi import HTTPException
 from sqlalchemy import or_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,7 +26,7 @@ class ApplicationService:
 
     async def list_applications(self, page: int = 1, limit: int = 20, search: str = None) -> list[Application]:
         """ Получение списка заявок """
-        query = select(Application)
+        query = select(Application).where(Application.is_active)
         if search:
             search_term = f"%{search}%"
             query = query.filter(
@@ -86,3 +88,18 @@ class ApplicationService:
             raise HTTPException(status_code=409, detail=str(e))
 
         return update_application
+
+    async def delete_application(self, application_uuid: str):
+        result = await self.db.execute(
+            select(Application).where(Application.uuid == application_uuid)
+        )
+        application = result.scalar_one_or_none()
+
+        if not application:
+            raise HTTPException(status_code=404, detail="Application not found")
+
+        application.is_active = False
+        application.deleted_at = datetime.utcnow()
+        application.deleted_by = None
+        self.db.add(application)
+        await self.db.commit()

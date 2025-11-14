@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.apps.application.change_status_service import ChangeStatusService
 from src.apps.application.models import ApplicationStatusEnum
@@ -28,6 +28,17 @@ async def create_application(application: ApplicationCreate, db: AsyncSession = 
 async def update_application(application_uuid: str, application: ApplicationUpdate, db: AsyncSession = Depends(get_db)):
     service = ApplicationService(db)
     return await service.update_application(application_uuid, application)
+
+
+@router.delete("/public/applications/{application_uuid}", tags=["Public API"])
+async def delete_application(application_uuid: str, db: AsyncSession = Depends(get_db)):
+    service = ApplicationService(db)
+    application = await service.get_application_by_uuid(application_uuid)
+    if not application:
+        raise HTTPException(status_code=404, detail="Application not found")
+    if application.status.value != ApplicationStatusEnum.created.value:
+        raise HTTPException(status_code=400, detail="Application cannot be deleted")
+    return await service.delete_application(application_uuid)
 
 
 # Change status application Public API
