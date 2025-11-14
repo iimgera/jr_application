@@ -24,7 +24,7 @@ class ApplicationService:
         result = await self.db.execute(select(Application).where(Application.uuid == application_uuid))
         return result.scalar_one_or_none()
 
-    async def list_applications(self, page: int = 1, limit: int = 20, search: str = None) -> list[Application]:
+    async def list_applications(self, page: int = 1, limit: int = 20, search: str = None, competition_id: int = None) -> list[Application]:
         """ Получение списка заявок """
         query = select(Application).where(Application.is_active)
         if search:
@@ -34,6 +34,8 @@ class ApplicationService:
                     Application.number.ilike(search_term),
                 )
             )
+        if competition_id:
+            query = query.filter(Application.competition_id == competition_id)
         pagination = PaginationService(self.db, query, page, limit)
         return await pagination.paginate()
 

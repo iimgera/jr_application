@@ -13,9 +13,14 @@ router = APIRouter()
 
 
 @router.get("/public/applications", tags=["Public API"], response_model=PageSchema[ApplicationResponse])
-async def list_applications(page: int = 1, limit: int = 20, search: str = None, db: AsyncSession = Depends(get_db)):
+async def list_applications(
+        page: int = 1,
+        limit: int = 20,
+        search: str = None,
+        competition_id: int = None,
+        db: AsyncSession = Depends(get_db)):
     service = ApplicationService(db)
-    return await service.list_applications(page, limit, search)
+    return await service.list_applications(page, limit, search, competition_id)
 
 
 @router.post("/public/applications", tags=["Public API"], response_model=ApplicationResponse, status_code=201)
