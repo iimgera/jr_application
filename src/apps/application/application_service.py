@@ -1,10 +1,9 @@
-import random
-from datetime import datetime
-
 from fastapi import HTTPException
-from sqlalchemy import or_
+from sqlalchemy import extract
+from sqlalchemy import or_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from datetime import datetime
 from src.apps.application.models import Application, ApplicationStatusEnum, ApplicationHistory, ApplicationRule
 from src.apps.application.schemas.application import ApplicationCreate, ApplicationUpdate
 from src.services.pagination import PaginationService
@@ -14,10 +13,17 @@ class ApplicationService:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    # TODO : Создать генерацию номера
-    @staticmethod
-    def generate_number() -> str:
-        return str(random.randint(1000, 9999))
+    async def generate_number(self, competition_id: int) -> str:
+        current_year = datetime.utcnow().year
+        result = await self.db.execute(
+            select(func.count())
+            .select_from(Application)
+            .where(extract('year', Application.created_at) == current_year)
+        )
+        current_count = result.scalar() or 0
+        seq = current_count + 1
+        short_year = current_year % 100
+        return f"{seq}-{competition_id}-{short_year:02d}"
 
     async def get_application_by_uuid(self, application_uuid: str) -> Application:
         """ Получение заявки по uuid """
@@ -42,8 +48,9 @@ class ApplicationService:
     async def create_application(self, application: ApplicationCreate) -> Application:
         new_application = Application(
             **application.model_dump(exclude={"rules"}),
-            number=self.generate_number(),
-            status=ApplicationStatusEnum.created.value
+            number=await self.generate_number(application.competition_id),
+            status=ApplicationStatusEnum.created.value,
+            submission_datetime=datetime.utcnow()
         )
 
         self.db.add(new_application)
