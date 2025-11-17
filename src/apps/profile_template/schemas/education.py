@@ -23,7 +23,7 @@ class EducationResponse(EducationBaseSchema):
 
 
 class EducationCreate(EducationBaseSchema):
-    user_id: int
+    pass
 
 
 class EducationUpdate(EducationBaseSchema):

@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     ALLOWED_ORIGINS: str = "http://localhost:3000"
     IS_PRODUCTION: bool = False
     REFERENCE_API_BASE: str = "http://10.2.244.100:8001/api/v1/reference"
-    USER_SERVICE_API: str = "http://10.2.10.63:8000/api/v1"
+    USER_SERVICE_API: str = "http://10.2.244.100:8002/api/v1"
     FILE_STORAGE_URL: str = "http://10.2.244.52:8005"
 
     ESI_SERVICE_URL: str

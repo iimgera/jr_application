@@ -1,7 +1,12 @@
-from fastapi import Request, HTTPException, status
+from typing import Dict
+from fastapi import Request, HTTPException, status, Depends
 import orjson
 import requests
 from src.core.config import settings
+from jose import jwt, JWTError, ExpiredSignatureError
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+security = HTTPBearer()
 
 
 def get_permission_data(token: str, code: str) -> requests.Response:
@@ -56,3 +61,30 @@ def rbac(permission_code: str):
             )
 
     return checker
+
+
+async def candidate_only(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+) -> Dict[str, str]:
+    """
+    Проверяет токен, is_staff=True и возвращает user_id и токен
+    """
+    token = credentials.credentials
+    if token.startswith("Bearer "):
+        token = token.split(" ")[1]
+
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+    except ExpiredSignatureError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired")
+    except JWTError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+
+    if not payload.get("is_staff", False):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized as staff")
+
+    user_id = payload.get("id")
+    if user_id is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="user_id not found in token")
+
+    return {"user_id": str(user_id), "token": token}

@@ -42,28 +42,22 @@ class FileStorageError(RuntimeError):
 
 
 class FileService:
-    def __init__(self, db: AsyncSession):
+    def __init__(self, db: AsyncSession, token: str = None):
         self.db = db
         base = settings.FILE_STORAGE_URL.rstrip("/")
-        self.headers = {
-            "Authorization": f"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
-                             f".eyJzdWIiOiJtb2RlcmF0b3IiLCJyb2xlIjoxLCJ0eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzYyNzk0Nzk0fQ"
-                             f".GpYVUdaOH61LY160NJE2OeabFT_RSAZw6XV3x9a8Q3Y"}
+        self.token = token
+        self.user_service = settings.USER_SERVICE_API
         self.upload_url = f"{base}/upload/test-judge-reserve"
         self.delete_url = f"{base}/delete/test-judge-reserve"
         self.update_url = f"{base}/update/test-judge-reserve"
 
     async def _upload_to_storage(self, file: UploadFile) -> Dict[str, Any]:
+        headers = {"Authorization": f"Bearer {self.token}"}
         file_bytes = await file.read()
-        files = {
-            "file": (
-                file.filename,
-                file_bytes,
-            )
-        }
+        files = {"file": (file.filename, file_bytes)}
 
         async with httpx.AsyncClient(timeout=60) as client:
-            response = await client.post(self.upload_url, files=files, headers=self.headers)
+            response = await client.post(self.upload_url, files=files, headers=headers)
 
         if response.status_code != 200:
             raise FileStorageError(
@@ -79,16 +73,12 @@ class FileService:
         }
 
     async def _update_to_storage(self, object_name: str, file: UploadFile) -> Dict[str, Any]:
+        headers = {"Authorization": f"Bearer {self.token}"}
         file_bytes = await file.read()
-        file = {
-            "file": (
-                file.filename,
-                file_bytes,
-            )
-        }
+        file = {"file": (file.filename, file_bytes)}
 
         async with httpx.AsyncClient(timeout=60) as client:
-            response = await client.post(self.update_url, files=file, headers=self.headers,
+            response = await client.post(self.update_url, files=file, headers=headers,
                                          params={"object_name": object_name})
 
         if response.status_code != 200:
@@ -106,9 +96,9 @@ class FileService:
 
     async def _delete_from_storage(self, object_name: str):
         """ Удаляет файл из хранилища """
+        headers = {"Authorization": f"Bearer {self.token}"}
         async with httpx.AsyncClient(timeout=60) as client:
-            response = await client.delete(f"{self.delete_url}", headers=self.headers,
-                                           params={"object_name": object_name})
+            response = await client.delete(f"{self.delete_url}", headers=headers, params={"object_name": object_name})
 
         if response.status_code != 200:
             raise FileStorageError(
@@ -128,15 +118,13 @@ class FileService:
             self,
             files: Iterable[UploadFile],
             *,
-            user_id: Optional[int] = None,
+            user_id: int,
             attachment_type_id: int,  # тип справочника (пример 1 - паспорт, 2 - свидетельство о рождении и тд)
             model_type: str,  # модель, к которой относится запись (пример "education", "work_activity")
             object_id: str,  # uuid
     ):
 
         """Сохраняет несколько файлов и создаёт Attachment-записи"""
-
-        user_id = user_id or 0  # TODO: привязать к юзеру
 
         attachments = []
         try:
