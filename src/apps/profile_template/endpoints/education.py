@@ -64,7 +64,7 @@ async def create_education(
             )
     except Exception as e:
         return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"message": str(e)})
-    return {"uuid": str(education.uuid)}
+    return JSONResponse(status_code=status.HTTP_201_CREATED, content={"uuid": education.uuid})
 
 
 @router.patch("/public/educations/{education_uuid}")
