@@ -19,7 +19,7 @@ class ApplicationWorkActivityResponse(ApplicationWorkActivityBase):
 
 
 class ApplicationWorkActivityCreate(ApplicationWorkActivityBase):
-    pass
+    application_uuid: str
 
 
 class ApplicationWorkActivityUpdate(ApplicationWorkActivityBase):
