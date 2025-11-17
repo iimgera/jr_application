@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi.responses import JSONResponse
 from fastapi import status
+from sqlalchemy import or_
 
 from src.apps.profile_template.endpoints.work_activity import _reference_dict_to_map
 from src.dependencies.database import get_db
@@ -19,8 +20,50 @@ router = APIRouter(tags=["Profile Relatives API"])
 
 
 @router.get("/public/relatives", response_model=PageSchema[RelativeResponse])
-async def list_relatives(page: int = 1, limit: int = 20, search: str = None, db: AsyncSession = Depends(get_db)):
-    query = await BaseService(db, Relative).get_all(search, page=page, limit=limit)
+async def list_relatives(
+    page: int = 1,
+    limit: int = 20,
+    search: str = None,
+    user_id: int = None,
+    citizenship_id: int = None,
+    employment_type_id: int = None,
+    relationship_type_id: int = None,
+    pin: str = None,
+    full_name: str = None,
+    first_name: str = None,
+    last_name: str = None,
+    db: AsyncSession = Depends(get_db),
+):
+    query = await BaseService(db, Relative).get_all(None, page=page, limit=limit)
+
+    if user_id is not None:
+        query = query.where(Relative.user_id == user_id)
+    if citizenship_id is not None:
+        query = query.where(Relative.citizenship_id == citizenship_id)
+    if employment_type_id is not None:
+        query = query.where(Relative.employment_type_id == employment_type_id)
+    if relationship_type_id is not None:
+        query = query.where(Relative.relationship_type_id == relationship_type_id)
+    if pin:
+        query = query.where(Relative.pin == pin)
+
+    if full_name:
+        query = query.where(Relative.full_name.ilike(f"%{full_name}%"))
+    if first_name:
+        query = query.where(Relative.first_name.ilike(f"%{first_name}%"))
+    if last_name:
+        query = query.where(Relative.last_name.ilike(f"%{last_name}%"))
+
+    if search:
+        query = query.where(
+            or_(
+                Relative.full_name.ilike(f"%{search}%"),
+                Relative.first_name.ilike(f"%{search}%"),
+                Relative.last_name.ilike(f"%{search}%"),
+                Relative.pin.ilike(f"%{search}%"),
+            )
+        )
+
     paginated = await PaginationService(db, query, page, limit).paginate()
 
     refs = {

@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import or_, and_
+from datetime import date
 
 from src.apps.profile_template.models import WorkActivity
 from src.dependencies.database import get_db
@@ -18,8 +20,52 @@ router = APIRouter(tags=["Profile WorkActivity API"])
 
 
 @router.get("/public/work_activities", response_model=PageSchema[WorkActivityResponse])
-async def list_work_activity(page: int = 1, limit: int = 20, search: str = None, db: AsyncSession = Depends(get_db)):
-    query = await BaseService(db, WorkActivity).get_all(search, page=page, limit=limit)
+async def list_work_activity(
+    page: int = 1,
+    limit: int = 20,
+    search: str | None = None,
+    user_id: int | None = None,
+    position_id: int | None = None,
+    actual_work: bool | None = None,
+    organization_name: str | None = None,
+    department_name: str | None = None,
+    start_date_from: date | None = None,
+    start_date_to: date | None = None,
+    end_date_from: date | None = None,
+    end_date_to: date | None = None,
+    db: AsyncSession = Depends(get_db),
+):
+    query = await BaseService(db, WorkActivity).get_all(None, page=page, limit=limit)
+
+    if user_id is not None:
+        query = query.where(WorkActivity.user_id == user_id)
+    if position_id is not None:
+        query = query.where(WorkActivity.position_id == position_id)
+    if actual_work is not None:
+        query = query.where(WorkActivity.actual_work == actual_work)
+
+    if organization_name:
+        query = query.where(WorkActivity.organization_name.ilike(f"%{organization_name}%"))
+    if department_name:
+        query = query.where(WorkActivity.department_name.ilike(f"%{department_name}%"))
+
+    if search:
+        query = query.where(
+            or_(
+                WorkActivity.organization_name.ilike(f"%{search}%"),
+                WorkActivity.department_name.ilike(f"%{search}%"),
+            )
+        )
+
+    if start_date_from is not None:
+        query = query.where(WorkActivity.start_date >= start_date_from)
+    if start_date_to is not None:
+        query = query.where(WorkActivity.start_date <= start_date_to)
+    if end_date_from is not None:
+        query = query.where(WorkActivity.end_date >= end_date_from)
+    if end_date_to is not None:
+        query = query.where(WorkActivity.end_date <= end_date_to)
+
     paginated = await PaginationService(db, query, page, limit).paginate()
     try:
         positions = await ReferenceService.get_reference_dict(name="position_types")
@@ -33,8 +79,6 @@ async def list_work_activity(page: int = 1, limit: int = 20, search: str = None,
         pos = positions_map.get(pid)
         item["position"] = pos
     return paginated
-
-
 
 
 @router.get("/public/work_activities/{uuid}", response_model=WorkActivityResponse)
