@@ -14,8 +14,13 @@ class RewardBase(BaseModel):
     additional_info: Optional[str] = Field(default=None, max_length=255)
 
 
-class RewardCreate(RewardBase):
-    user_id: int
+class RewardCreate(BaseModel):
+    incentive_type: str
+    issued_by: str
+    date: date
+    country_id: int
+    city_id: int
+    additional_info: Optional[str] = Field(default=None, max_length=255)
 
     @model_validator(mode='after')
     def validate_date(self):
