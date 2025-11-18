@@ -1,8 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException
+import json
+from typing import Optional, List
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import or_, and_
 from datetime import date
 
+from src.apps.attachment.service import FileService
 from src.apps.profile_template.models import WorkActivity
 from src.dependencies.database import get_db
 from src.apps.profile_template.schemas.work_activity import (
@@ -14,6 +17,7 @@ from src.services.base_service import BaseService
 from fastapi.responses import JSONResponse, Response
 from fastapi import status
 from src.services.pagination import PaginationService, PageSchema
+from src.services.rbac import candidate_only
 from src.services.reference import ReferenceService, _reference_dict_to_map
 
 router = APIRouter(tags=["Profile WorkActivity API"])
@@ -87,10 +91,41 @@ async def get_work_activity(uuid: str, db: AsyncSession = Depends(get_db)):
 
 
 @router.post("/public/work_activities")
-async def create_work_activity(work_activity: WorkActivityCreate, db: AsyncSession = Depends(get_db)):
-    await ReferenceService.get_reference_item("position_types", work_activity.position_id)
-    await BaseService(db, WorkActivity).create_item(work_activity)
-    return JSONResponse(status_code=status.HTTP_201_CREATED, content={"message": "WorkActivity created"})
+async def create_work_activity(
+        user: dict = Depends(candidate_only),
+        data: str = Form(
+            ...,
+            description='JSON данные для WorkActivity '
+                        '{"user_id": 1,'
+                        '"position_id": 1,'
+                        '"organization_name": "string",'
+                        '"department_name": "string",'
+                        '"start_date": "2022-01-01",'
+                        '"end_date": "2022-12-31",'
+                        '"actual_work": false}'
+        ),
+        files: Optional[List[UploadFile]] = File(None),
+        db: AsyncSession = Depends(get_db),
+):
+    if not data:
+        return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"message": "Data is required"})
+
+    try:
+        work_activity_data = WorkActivityCreate(**json.loads(data))
+        work_activity = await BaseService(db, WorkActivity).create_item(work_activity_data)
+
+        if files:
+            file_service = FileService(db, user.get("token"))
+            await file_service.save_attachments(
+                files=files,
+                model_type="work_activity",
+                user_id=int(user.get("user_id")),
+                object_id=work_activity.uuid,
+                attachment_type_id=1,
+            )
+    except Exception as e:
+        return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"message": str(e)})
+    return JSONResponse(status_code=status.HTTP_201_CREATED, content={"uuid": work_activity.uuid})
 
 
 @router.patch("/public/work_activities/{uuid}")
