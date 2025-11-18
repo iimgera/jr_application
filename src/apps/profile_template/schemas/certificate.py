@@ -14,8 +14,14 @@ class CertificateBase(BaseModel):
     additional_info: Optional[str] = Field(default=None, max_length=255)
 
 
-class CertificateCreate(CertificateBase):
-    user_id: int
+class CertificateCreate(BaseModel):
+    topic: str
+    issued_by: str
+    country_id: int
+    city_id: int
+    start_date: date
+    end_date: Optional[date] = None
+    additional_info: Optional[str] = Field(default=None, max_length=255)
 
     @model_validator(mode="after")
     def validate_dates(self):

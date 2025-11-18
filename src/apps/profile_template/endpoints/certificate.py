@@ -1,17 +1,28 @@
-from typing import List
+import json
+from typing import List, Optional
 from fastapi.responses import JSONResponse
-from fastapi import APIRouter, Depends, status, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, status, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from src.apps.attachment.service import parse_form, FileService
+from src.apps.attachment.service import FileService
 from src.apps.profile_template.models import Certificate
 from src.apps.profile_template.schemas.certificate import CertificateResponse, CertificateCreate, CertificateUpdate
 from src.dependencies.database import get_db
-from src.services.base_service import BaseService
+from src.services.base_service import ProfileService
 from src.services.pagination import PageSchema, PaginationService
-
+from src.services.rbac import candidate_only
 
 router = APIRouter(tags=['Profile Certificates API'])
+
+
+def get_certificate_service(
+        db: AsyncSession = Depends(get_db),
+        user: dict = Depends(candidate_only)
+) -> ProfileService:
+    return ProfileService(
+        db=db,
+        model=Certificate,
+        user_id=int(user.get("user_id"))
+    )
 
 
 @router.get(
@@ -22,9 +33,10 @@ async def list_certificates(
         page: int = 1,
         limit: int = 20,
         search: str = None,
+        service: ProfileService = Depends(get_certificate_service),
         db: AsyncSession = Depends(get_db)
 ):
-    query = await BaseService(db, Certificate).get_all(search, page=page, limit=limit)
+    query = await service.get_all(search=search, page=page, limit=limit)
     return await PaginationService(db, query, page, limit).paginate()
 
 
@@ -34,60 +46,69 @@ async def list_certificates(
 )
 async def get_certificate(
         certificate_uuid: str,
-        db: AsyncSession = Depends(get_db)
+        service: ProfileService = Depends(get_certificate_service)
 ):
-    return await BaseService(db, Certificate).get_by_id(Certificate, certificate_uuid)
+    return await service.get_by_id(certificate_uuid, validate_owner=True)
 
 
-@router.post(
-    "/public/certificates",
-)
+@router.post("/public/certificates")
 async def create_certificate(
-        certificate: CertificateCreate = Depends(parse_form(CertificateCreate)),
-        files: List[UploadFile] = File(None),
-        db: AsyncSession = Depends(get_db)
+        data: str = Form(
+            ...,
+            description='JSON данные для Certificate '
+                        '{"topic": "text",'
+                        '"issued_by": "text",'
+                        '"country_id": 1,'
+                        '"city_id": 1,'
+                        '"start_date": "2022-01-01",'
+                        '"end_date": "2022-12-31",'
+                        '"additional_info": "text"}'
+        ),
+        files: Optional[List[UploadFile]] = File(None),
+        service: ProfileService = Depends(get_certificate_service),
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db),
 ):
-    certificate_obj = await BaseService(db, Certificate).create_item(certificate)
+    if not data:
+        return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"message": "Data is required"})
 
-    if files:
-        file_service = FileService(db)
-        await file_service.save_attachments(
-            files=files,
-            model_type="certificate",
-            object_id=certificate_obj.uuid,
-            user_id=certificate.user_id,
-            attachment_type_id=1,
+    try:
+        certificate_data = CertificateCreate(**json.loads(data))
+        certificate = await service.create_item(certificate_data)
+
+        if files:
+            file_service = FileService(db, user.get("token"))
+            await file_service.save_attachments(
+                files=files,
+                model_type="certificate",
+                user_id=int(user.get("user_id")),
+                object_id=certificate.uuid,
+                attachment_type_id=1,
+            )
+
+        return JSONResponse(
+            status_code=status.HTTP_201_CREATED,
+            content={"uuid": certificate.uuid}
         )
 
-    return JSONResponse(
-        status_code=status.HTTP_201_CREATED,
-        content={"message": "Certificate created"}
-    )
+    except Exception as e:
+        await db.rollback()
+        raise
 
 
-@router.patch(
-    "/public/certificates/{certificate_uuid}",
-)
+@router.patch("/public/certificates/{certificate_uuid}", response_model=CertificateResponse)
 async def update_certificate(
         certificate_uuid: str,
         certificate: CertificateUpdate,
-        db: AsyncSession = Depends(get_db)
+        service: ProfileService = Depends(get_certificate_service)
 ):
-    await BaseService(db, Certificate).update_item(certificate_uuid, certificate)
-    return JSONResponse(
-        status_code=status.HTTP_200_OK,
-        content={"message": "Certificate updated"}
-    )
+    return await service.update_item(certificate_uuid, certificate)
 
 
-@router.delete(
-    "/public/certificates/{certificate_uuid}",
-)
+@router.delete("/public/certificates/{certificate_uuid}")
 async def delete_certificate(
         certificate_uuid: str,
-        db: AsyncSession = Depends(get_db)
+        service: ProfileService = Depends(get_certificate_service)
 ):
-    await BaseService(db, Certificate).soft_delete(certificate_uuid)
-    return JSONResponse(
-        status_code=status.HTTP_204_NO_CONTENT,
-        content={"message": "Certificate deleted"})
+    await service.soft_delete(certificate_uuid)
+    return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "Certificate deleted successfully"})
