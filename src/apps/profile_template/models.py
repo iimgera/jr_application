@@ -59,6 +59,20 @@ class Reward(BaseAbstractModel):
     additional_info = Column(String(255), nullable=True)
 
 
+class AcademicDegree(BaseAbstractModel):
+    __tablename__ = "academic_degree"
+
+    uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
+    user_id = Column(Integer, nullable=False)
+    qualification_degree_id = Column(Integer, nullable=True)  # FK to ref_app
+    topic = Column(String(255), nullable=True)
+    issued_by = Column(String(255), nullable=True)
+    date = Column(Date, nullable=True)
+    country_id = Column(Integer, nullable=True)  # FK to ref_app
+    city_id = Column(Integer, nullable=True)  # FK to ref_app
+    additional_info = Column(String(255), nullable=True)
+
+
 class Relative(BaseAbstractModel):
     __tablename__ = "relative"
 
