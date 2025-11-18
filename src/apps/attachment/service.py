@@ -164,23 +164,18 @@ class FileService:
             raise HTTPException(status_code=404, detail="Attachment not found")
 
         try:
-            await self._delete_from_storage(object_name)
-        except Exception as e:
-            raise FileStorageError(f"Failed to delete from storage: {e}")
-
-        try:
-            meta = await self._upload_to_storage(file)
-            attachment.name_ru = file.filename
-            attachment.name_ky = file.filename
-            attachment.bucket_name = meta.get("bucket_name")
-            attachment.file_name = meta.get("file_name")
-            attachment.file_path = meta.get("object_name")
-            attachment.file_url = meta.get("url")
-            self.db.add(attachment)
-            await self.db.commit()
-
+            meta = await self._update_to_storage(object_name, file)
         except Exception as e:
             raise FileStorageError(f"Failed to update attachment: {e}")
+
+        attachment.name_ru = file.filename
+        attachment.name_ky = file.filename
+        attachment.bucket_name = meta.get("bucket_name")
+        attachment.file_name = meta.get("file_name")
+        attachment.file_path = meta.get("object_name")
+        attachment.file_url = meta.get("url")
+        self.db.add(attachment)
+        await self.db.commit()
 
     async def delete_attachment(self, object_name: str):
 
