@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from fastapi import APIRouter, Depends, status, UploadFile, File, Form, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from pydantic import ValidationError
+
 from src.apps.attachment.service import FileService
 from src.apps.profile_template.models import Certificate
 from src.apps.profile_template.schemas.certificate import CertificateResponse, CertificateCreate, CertificateUpdate
@@ -11,6 +12,7 @@ from src.dependencies.database import get_db
 from src.services.base_service import ProfileService
 from src.services.pagination import PageSchema, PaginationService
 from src.services.rbac import candidate_only
+
 
 router = APIRouter(tags=['Profile Certificates API'])
 
