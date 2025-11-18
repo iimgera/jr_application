@@ -1,8 +1,9 @@
 import json
 from typing import List, Optional
 from fastapi.responses import JSONResponse
-from fastapi import APIRouter, Depends, status, UploadFile, File, Form
+from fastapi import APIRouter, Depends, status, UploadFile, File, Form, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
+from pydantic import ValidationError
 from src.apps.attachment.service import FileService
 from src.apps.profile_template.models import Certificate
 from src.apps.profile_template.schemas.certificate import CertificateResponse, CertificateCreate, CertificateUpdate
@@ -73,7 +74,27 @@ async def create_certificate(
         return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"message": "Data is required"})
 
     try:
-        certificate_data = CertificateCreate(**json.loads(data))
+        parsed_data = json.loads(data)
+    except json.JSONDecodeError as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Invalid JSON format: {str(e)}"
+        )
+
+    try:
+        certificate_data = CertificateCreate(**parsed_data)
+    except ValidationError as e:
+        errors = []
+        for err in e.errors():
+            loc = err.get("loc", ())
+            field = loc[0] if loc else "unknown"
+            errors.append({"field": field, "message": err.get("msg", "")})
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"errors": errors}
+        )
+
+    try:
         certificate = await service.create_item(certificate_data)
 
         if files:

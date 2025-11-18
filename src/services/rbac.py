@@ -86,5 +86,4 @@ async def candidate_only(
     user_id = payload.get("id")
     if user_id is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="user_id not found in token")
-
     return {"user_id": str(user_id), "token": token}

@@ -35,8 +35,6 @@ class CertificateCreate(BaseModel):
         if end is not None:
             if end < start:
                 raise ValueError("end_date cannot be earlier than the start date.")
-            if end > today:
-                raise ValueError("end_date cannot be later than today's date.")
         return self
 
 
@@ -59,10 +57,8 @@ class CertificateUpdate(BaseModel):
         if start is not None and start > today:
             raise ValueError("start_date cannot be in the future")
 
-        if end is not None:
-            if end > today:
-                raise ValueError("end_date cannot be later than today's date.")
-            if start is not None and end < start:
+        if end is not None and start is not None:
+            if end < start:
                 raise ValueError("end_date cannot be earlier than the start date.")
         return self
 

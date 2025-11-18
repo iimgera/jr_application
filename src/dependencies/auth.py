@@ -46,6 +46,7 @@ async def get_current_user_data(request: Request) -> Dict[str, Any]:
     if not auth_header or not auth_header.startswith("Bearer "):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authorization header missing or invalid")
     token = auth_header.split(" ", 1)[1]
+
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
     except JWTError as e:
