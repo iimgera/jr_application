@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import Column, DateTime, String, Integer, Boolean, Date
+from sqlalchemy import Column, String, Integer, Boolean, Date
 from src.apps.base_model import BaseAbstractModel
 
 
@@ -7,7 +7,7 @@ class Education(BaseAbstractModel):
     __tablename__ = "education"
 
     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
-    user_id = Column(Integer, nullable=True)
+    user_id = Column(Integer, nullable=False)
     university_id = Column(Integer, nullable=True)
     specialization_id = Column(Integer, nullable=True)
     study_form_id = Column(Integer, nullable=True)
@@ -36,7 +36,7 @@ class Certificate(BaseAbstractModel):
     __tablename__ = "certificate"
 
     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
-    user_id = Column(Integer, nullable=True)
+    user_id = Column(Integer, nullable=False)
     topic = Column(String(255), nullable=True)
     issued_by = Column(String(255), nullable=True)
     start_date = Column(Date, nullable=True)
@@ -50,7 +50,7 @@ class Reward(BaseAbstractModel):
     __tablename__ = "reward"
 
     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
-    user_id = Column(Integer, nullable=True)
+    user_id = Column(Integer, nullable=False)
     incentive_type = Column(String(255), nullable=True)
     issued_by = Column(String(255), nullable=True)
     date = Column(Date, nullable=True)
@@ -64,6 +64,7 @@ class Relative(BaseAbstractModel):
 
     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
     pin = Column(String(255), nullable=True, unique=True)
+    user_id = Column(Integer, nullable=False)
     citizenship_id = Column(Integer, nullable=True)
     first_name = Column(String(255), nullable=True)
     second_name = Column(String(255), nullable=True)
@@ -81,7 +82,7 @@ class Attachment(BaseAbstractModel):
     uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
     name_ru = Column(String(255), nullable=True)
     name_ky = Column(String(255), nullable=True)
-    user_id = Column(Integer, nullable=True)
+    user_id = Column(Integer, nullable=False)
     attachment_type_id = Column(Integer, nullable=True)
     model_type = Column(String(255), nullable=True)
     object_id = Column(String(255), nullable=True)
