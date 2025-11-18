@@ -7,7 +7,7 @@ from src.apps.application.schemas.application_rule import ApplicationRuleCreate
 class ApplicationBaseSchema(BaseModel):
     language: str
     competition_id: int
-    user_id: int
+    user_id: Optional[int] = None
 
     class Config:
         from_attributes = True

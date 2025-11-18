@@ -16,7 +16,7 @@ class ApplicationRuleResponse(ApplicationRuleBaseSchema):
 
 
 class ApplicationRuleCreate(ApplicationRuleBaseSchema):
-    application_uuid: str
+    pass
 
 
 class ApplicationRuleUpdate(ApplicationRuleBaseSchema):
