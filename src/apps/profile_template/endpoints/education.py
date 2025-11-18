@@ -35,10 +35,26 @@ async def list_educations(
         page: int = 1,
         limit: int = 20,
         search: str = None,
+        university_id: Optional[int] = None,
+        specialization_id: Optional[int] = None,
+        study_form_id: Optional[int] = None,
+        degree_id: Optional[int] = None,
+        country_id: Optional[int] = None,
+        city_id: Optional[int] = None,
         service: ProfileService = Depends(get_education_service),
         db: AsyncSession = Depends(get_db)
 ):
-    query = await service.get_all(search=search, page=page, limit=limit)
+    query = await service.get_all(
+        search=search,
+        page=page,
+        limit=limit,
+        university_id=university_id,
+        specialization_id=specialization_id,
+        study_form_id=study_form_id,
+        degree_id=degree_id,
+        country_id=country_id,
+        city_id=city_id
+    )
     return await PaginationService(db, query, page, limit).paginate()
 
 
