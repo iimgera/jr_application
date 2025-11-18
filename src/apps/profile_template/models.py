@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import Column, String, Integer, Boolean, Date
+from sqlalchemy import Column, String, Integer, Boolean, Date, Text
 from src.apps.base_model import BaseAbstractModel
 
 
@@ -90,3 +90,14 @@ class Attachment(BaseAbstractModel):
     file_name = Column(String(500), nullable=True)
     file_path = Column(String(500), nullable=True)
     file_url = Column(String(500), nullable=True)
+
+class Property(BaseAbstractModel):
+    __tablename__ = "property"
+
+    uuid = Column(String(255), default=lambda: str(uuid.uuid4()), primary_key=True, nullable=False, unique=True)
+    user_id = Column(Integer, nullable=False)
+    pin = Column(String(255), nullable=True)
+    property_type_id = Column(Integer, nullable=False)
+    description = Column(Text, nullable=True)
+    additional_info = Column(String(255), nullable=True)
+
