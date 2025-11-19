@@ -6,8 +6,8 @@ from src.apps.application.schemas.application import ApplicationResponse, Applic
 from src.apps.application.schemas.application import ApplicationCreate
 from src.apps.application.application_service import ApplicationService
 from src.dependencies.database import get_db
-from src.dependencies.auth import get_current_user_id, get_current_user_data
 from src.services.pagination import PageSchema
+from src.services.rbac import candidate_only
 
 router = APIRouter()
 
@@ -18,15 +18,25 @@ async def list_applications(
         limit: int = 20,
         search: str = None,
         competition_id: int = None,
+        user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db)):
     service = ApplicationService(db)
-    return await service.list_applications(page, limit, search, competition_id)
+    return await service.list_applications(user, page, limit, search, competition_id)
+
+
+@router.get("/public/applications/{application_uuid}", tags=["Public API"], response_model=ApplicationResponse)
+async def get_application(application_uuid: str, user: dict = Depends(candidate_only), db: AsyncSession = Depends(get_db)):
+    service = ApplicationService(db)
+    return await service.get_application_by_uuid(application_uuid, user)
 
 
 @router.post("/public/applications", tags=["Public API"], response_model=ApplicationResponse, status_code=201)
-async def create_application(application: ApplicationCreate, db: AsyncSession = Depends(get_db)):
+async def create_application(
+        application: ApplicationCreate,
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db)):
     service = ApplicationService(db)
-    return await service.create_application(application)
+    return await service.create_application(user, application)
 
 
 @router.patch("/public/applications/{application_uuid}", tags=["Public API"], response_model=ApplicationResponse)
@@ -50,8 +60,7 @@ async def delete_application(application_uuid: str, db: AsyncSession = Depends(g
 @router.post("/public/applications/{application_uuid}/sent_for_review", tags=["Public API"])
 async def sent_for_review_application(
         application_uuid: str,
-        db: AsyncSession = Depends(get_db),
-        # user_data: dict = Depends(rbac("reference_view")),
+        db: AsyncSession = Depends(get_db)
 ):
     service = ChangeStatusService(db)
     return await service.change_status(application_uuid, ApplicationStatusEnum.sent_for_review)
