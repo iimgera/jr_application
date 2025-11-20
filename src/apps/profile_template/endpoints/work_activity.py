@@ -96,7 +96,6 @@ async def get_work_activity(
 
 @router.post("/public/work_activities")
 async def create_work_activity(
-        user: dict = Depends(candidate_only),
         data: str = Form(
             ...,
             description='JSON данные для WorkActivity '
@@ -108,6 +107,7 @@ async def create_work_activity(
                         '"actual_work": false}'
         ),
         files: Optional[List[UploadFile]] = File(None),
+        user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db),
 ):
     if not data:
@@ -128,8 +128,8 @@ async def create_work_activity(
                 attachment_type_id=1,
             )
     except Exception as e:
-        return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"message": str(e)})
-    return JSONResponse(status_code=status.HTTP_201_CREATED, content={"uuid": work_activity.uuid})
+        await db.rollback()
+        raise
 
 
 @router.patch("/public/work_activities/{uuid}")

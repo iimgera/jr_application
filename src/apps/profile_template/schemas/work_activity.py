@@ -3,16 +3,13 @@ from datetime import date, datetime
 from typing import Optional, Dict
 
 
-class WorkActivityBase(BaseModel):
-    organization_name: Optional[str] = None
-    department_name: Optional[str] = None
+class WorkActivityCreate(BaseModel):
+    organization_name: str
+    department_name: str
     position_id: int
     start_date: date
     end_date: Optional[date] = None
     actual_work: bool
-
-
-class WorkActivityCreate(WorkActivityBase):
     @model_validator(mode='after')
     def check_end_date(self):
         if self.actual_work:
@@ -24,7 +21,13 @@ class WorkActivityCreate(WorkActivityBase):
         return self
 
 
-class WorkActivityUpdate(WorkActivityBase):
+class WorkActivityUpdate(BaseModel):
+    organization_name: Optional[str] = None
+    department_name: Optional[str] = None
+    position_id: Optional[int] = None
+    start_date: Optional[date] = None
+    end_date: Optional[date] = None
+    actual_work: Optional[bool] = None
     @model_validator(mode='after')
     def check_end_date(self):
         if self.actual_work:
@@ -36,7 +39,7 @@ class WorkActivityUpdate(WorkActivityBase):
         return self
 
 
-class WorkActivityResponse(WorkActivityBase):
+class WorkActivityResponse(BaseModel):
     uuid: str
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
