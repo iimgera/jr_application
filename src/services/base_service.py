@@ -1,7 +1,8 @@
-from typing import Type, Any, Optional
-from fastapi import HTTPException
+from typing import Type, Any, Optional, List
+from fastapi import HTTPException, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from src.apps.attachment.service import FileService
 from src.database.base import Base
 from sqlalchemy.inspection import inspect
 from sqlalchemy.orm import selectinload
@@ -190,9 +191,9 @@ class ProfileService(BaseService):
     Используется для: Education, WorkActivity, Certificate, Reward, Relative, etc.
     """
 
-    def __init__(self, db: AsyncSession, model: Type[Base], user_id: Optional[int] = None):
+    def __init__(self, db: AsyncSession, model: Type[Base], user: dict = None):
         super().__init__(db, model)
-        self.user_id = user_id
+        self.user = user
 
     def _validate_ownership(self, obj: Base) -> None:
         """
@@ -204,7 +205,7 @@ class ProfileService(BaseService):
         Raises:
             HTTPException: Если пользователь не владелец
         """
-        if not self.user_id:
+        if not self.user:
             raise HTTPException(
                 status_code=401,
                 detail="User authentication required"
@@ -213,7 +214,7 @@ class ProfileService(BaseService):
         if not hasattr(obj, 'user_id'):
             raise ValueError(f"Model {self.model.__name__} doesn't have user_id field")
 
-        if obj.user_id != self.user_id:
+        if obj.user_id != int(self.user['user_id']):
             raise HTTPException(
                 status_code=403,
                 detail=f"Access denied. You don't own this {self.model.__name__}"
@@ -248,8 +249,8 @@ class ProfileService(BaseService):
         Получение всех записей пользователя
         Автоматически фильтрует по user_id
         """
-        if self.user_id:
-            filters['user_id'] = self.user_id
+        if self.user:
+            filters['user_id'] = int(self.user['user_id'])
 
         return await super().get_all(search, page, limit, **filters)
 
@@ -263,7 +264,7 @@ class ProfileService(BaseService):
         Returns:
             Созданный объект
         """
-        if not self.user_id:
+        if not self.user:
             raise HTTPException(
                 status_code=401,
                 detail="User authentication required"
@@ -271,7 +272,7 @@ class ProfileService(BaseService):
 
         # Автоматически добавляем user_id
         data_dict = data.model_dump()
-        data_dict['user_id'] = self.user_id
+        data_dict['user_id'] = int(self.user['user_id'])
 
         try:
             obj = self.model(**data_dict)
@@ -340,6 +341,17 @@ class ProfileService(BaseService):
                 status_code=400,
                 detail=f"Failed to delete {self.model.__name__}"
             )
+
+    async def save_attachments(self, obj: Base, model_type: str, files: Optional[List[UploadFile]] = File(None)):
+        file_service = FileService(self.db, self.user.get("token"))
+
+        await file_service.save_attachments(
+            files=files,
+            model_type=model_type,
+            user_id=int(self.user.get("user_id")),
+            object_id=obj.uuid,
+            attachment_type_id=1,
+        )
 
 
 class ApplicationChildService(BaseService):

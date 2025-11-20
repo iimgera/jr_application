@@ -16,20 +16,6 @@ from src.services.rbac import candidate_only
 router = APIRouter(tags=["Profile Education API"])
 
 
-def get_education_service(
-        db: AsyncSession = Depends(get_db),
-        user: dict = Depends(candidate_only)
-) -> ProfileService:
-    """
-    Dependency для получения сервиса с автоматической инъекцией user_id
-    """
-    return ProfileService(
-        db=db,
-        model=Education,
-        user_id=int(user.get("user_id"))
-    )
-
-
 @router.get("/public/educations", response_model=PageSchema[EducationResponse])
 async def list_educations(
         page: int = 1,
@@ -41,9 +27,10 @@ async def list_educations(
         degree_id: Optional[int] = None,
         country_id: Optional[int] = None,
         city_id: Optional[int] = None,
-        service: ProfileService = Depends(get_education_service),
+        user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db)
 ):
+    service = ProfileService(db, model=Education, user=user)
     query = await service.get_all(
         search=search,
         page=page,
@@ -61,8 +48,10 @@ async def list_educations(
 @router.get("/public/educations/{education_uuid}", response_model=EducationResponse)
 async def get_education(
         education_uuid: str,
-        service: ProfileService = Depends(get_education_service)
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db)
 ):
+    service = ProfileService(db, model=Education, user=user)
     return await service.get_by_id(education_uuid, validate_owner=True)
 
 
@@ -82,7 +71,6 @@ async def create_education(
                         '"additional_info": "text"}'
         ),
         files: Optional[List[UploadFile]] = File(None),
-        service: ProfileService = Depends(get_education_service),
         user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db),
 ):
@@ -90,18 +78,12 @@ async def create_education(
         return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"message": "Data is required"})
 
     try:
+        service = ProfileService(db=db, model=Education, user=user)
         education_data = EducationCreate(**json.loads(data))
         education = await service.create_item(education_data)
 
         if files:
-            file_service = FileService(db, user.get("token"))
-            await file_service.save_attachments(
-                files=files,
-                model_type="education",
-                user_id=int(user.get("user_id")),
-                object_id=education.uuid,
-                attachment_type_id=1,
-            )
+            await service.save_attachments(education, "education", files)
 
         return JSONResponse(
             status_code=status.HTTP_201_CREATED,
@@ -117,15 +99,19 @@ async def create_education(
 async def update_education(
         education_uuid: str,
         education: EducationUpdate,
-        service: ProfileService = Depends(get_education_service)
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db)
 ):
+    service = ProfileService(db, model=Education, user_id=int(user.get("user_id")))
     return await service.update_item(education_uuid, education)
 
 
 @router.delete("/public/educations/{education_uuid}")
 async def delete_education(
         education_uuid: str,
-        service: ProfileService = Depends(get_education_service)
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db)
 ):
+    service = ProfileService(db, model=Education, user_id=int(user.get("user_id")))
     await service.soft_delete(education_uuid)
     return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "Education deleted successfully"})
