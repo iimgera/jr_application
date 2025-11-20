@@ -21,7 +21,7 @@ class BaseService:
     def __init__(self, db: AsyncSession, model: Type[Base] = None, user: dict = None):
         self.db = db
         self.model = model
-        self.user = user  # Для полей аудита
+        self.user = user
 
     async def get_by_id(self, item_uuid: str) -> Base:
         """
@@ -107,7 +107,7 @@ class BaseService:
             # Автоматически добавляем created_by если есть user
             if self.user and hasattr(self.model, 'created_by'):
                 data_dict['created_by'] = str(self.user.get('id'))
-            
+
             obj = self.model(**data_dict)
             self.db.add(obj)
             await self.db.commit()
@@ -195,6 +195,22 @@ class BaseService:
                 status_code=400,
                 detail=f"Failed to delete {self.model.__name__}"
             )
+
+    async def save_attachments(self, obj: Base, model_type: str, files: Optional[List[UploadFile]] = File(None)):
+        if not self.user:
+            raise HTTPException(
+                status_code=401,
+                detail="User authentication required"
+            )
+        file_service = FileService(self.db, self.user.get("token"))
+
+        await file_service.save_attachments(
+            files=files,
+            model_type=model_type,
+            user_id=int(self.user.get("id")),
+            object_id=obj.uuid,
+            attachment_type_id=1,
+        )
 
 
 class ProfileService(BaseService):
@@ -296,11 +312,11 @@ class ProfileService(BaseService):
             self.db.add(obj)
             await self.db.commit()
             await self.db.refresh(obj)
-            # logger.info(f"User {user_id} created {self.model.__name__} with uuid={obj.uuid}")
+            # logger.info(f"User {self.user_id} created {self.model.__name__} with uuid={obj.uuid}")
             return obj
         except Exception as e:
             await self.db.rollback()
-            # logger.error(f"Error creating {self.model.__name__} for user {user_id}: {e}")
+            # logger.error(f"Error creating {self.model.__name__} for user {self.user_id}: {e}")
             raise HTTPException(
                 status_code=400,
                 detail=f"Failed to create {self.model.__name__}: {str(e)}"
@@ -321,7 +337,7 @@ class ProfileService(BaseService):
 
         # Запрещаем изменение user_id
         update_data.pop('user_id', None)
-        
+
         # Автоматически добавляем updated_by
         if self.user:
             user_id = int(self.user.get('id'))
@@ -334,7 +350,7 @@ class ProfileService(BaseService):
 
             await self.db.commit()
             await self.db.refresh(obj)
-            # logger.info(f"User {user_id} updated {self.model.__name__} with uuid={item_uuid}")
+            # logger.info(f"User {self.user_id} updated {self.model.__name__} with uuid={item_uuid}")
             return obj
         except Exception as e:
             await self.db.rollback()
@@ -358,7 +374,7 @@ class ProfileService(BaseService):
             obj.soft_delete(user_id=user_id)
             await self.db.commit()
             await self.db.refresh(obj)
-            # logger.info(f"User {user_id} deleted {self.model.__name__} with uuid={item_uuid}")
+            # logger.info(f"User {self.user_id} deleted {self.model.__name__} with uuid={item_uuid}")
             return obj
         except Exception as e:
             await self.db.rollback()
@@ -367,22 +383,6 @@ class ProfileService(BaseService):
                 status_code=400,
                 detail=f"Failed to delete {self.model.__name__}"
             )
-
-    async def save_attachments(self, obj: Base, model_type: str, files: Optional[List[UploadFile]] = File(None)):
-        if not self.user:
-            raise HTTPException(
-                status_code=401,
-                detail="User authentication required"
-            )
-        file_service = FileService(self.db, self.user.get("token"))
-
-        await file_service.save_attachments(
-            files=files,
-            model_type=model_type,
-            user_id=int(self.user.get("id")),
-            object_id=obj.uuid,
-            attachment_type_id=1,
-        )
 
 
 class ApplicationChildService(BaseService):
@@ -397,10 +397,10 @@ class ApplicationChildService(BaseService):
             self,
             db: AsyncSession,
             model: Type[Base],
-            user_id: Optional[int] = None
+            user: dict = None
     ):
         super().__init__(db, model)
-        self.user_id = user_id
+        self.user = user
 
     async def _get_application(self, application_uuid: str):
         """
@@ -437,7 +437,7 @@ class ApplicationChildService(BaseService):
         Raises:
             HTTPException: Если пользователь не владелец
         """
-        if not self.user_id:
+        if not self.user:
             raise HTTPException(
                 status_code=401,
                 detail="User authentication required"
@@ -450,7 +450,7 @@ class ApplicationChildService(BaseService):
 
         application = await self._get_application(obj.application_uuid)
 
-        if application.user_id != self.user_id:
+        if application.user_id != int(self.user['id']):
             raise HTTPException(
                 status_code=403,
                 detail=f"Access denied. You don't own this application"
@@ -471,7 +471,7 @@ class ApplicationChildService(BaseService):
             self,
             application_uuid: str,
             validate_owner: bool = True
-    ) -> list[Base]:
+    ):
         """
         Получение всех записей для конкретной Application
 
@@ -480,25 +480,21 @@ class ApplicationChildService(BaseService):
             validate_owner: Проверять ли владельца
 
         Returns:
-            Список объектов
+            Query объект для дальнейшей обработки
         """
         if validate_owner:
             # Проверяем что пользователь владеет application
             application = await self._get_application(application_uuid)
-            if application.user_id != self.user_id:
+            if application.user_id != int(self.user['id']):
                 raise HTTPException(
                     status_code=403,
                     detail="Access denied"
                 )
 
-        result = await self.db.execute(
-            select(self.model)
-            .where(self.model.application_uuid == application_uuid)
-            .where(self.model.is_active)
-            .order_by(self.model.created_at.desc())
-        )
+        query = select(self.model).where(self.model.application_uuid == application_uuid).where(
+            self.model.is_active).order_by(self.model.created_at.desc())
 
-        return result.scalars().all()
+        return query
 
     async def create_item(self, data: Any, application_uuid: str) -> Base:
         """
@@ -514,7 +510,7 @@ class ApplicationChildService(BaseService):
         # Проверяем что пользователь владеет application
         application = await self._get_application(application_uuid)
 
-        if self.user_id and application.user_id != self.user_id:
+        if self.user and application.user_id != int(self.user['id']):
             raise HTTPException(
                 status_code=403,
                 detail="Access denied"

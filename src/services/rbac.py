@@ -72,9 +72,6 @@ def rbac(permission_code: str):
 
 
 async def candidate_only(credentials: HTTPAuthorizationCredentials = Depends(security)) -> Dict:
-    """
-    Проверяет токен, is_staff=False и возвращает user_id и токен
-    """
     token = extract_token(credentials.credentials)
 
     try:
@@ -90,4 +87,5 @@ async def candidate_only(credentials: HTTPAuthorizationCredentials = Depends(sec
     user_id = payload.get("id")
     if user_id is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="user_id not found in token")
+    payload["token"] = token
     return payload
