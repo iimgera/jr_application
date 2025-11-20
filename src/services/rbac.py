@@ -12,7 +12,7 @@ security = HTTPBearer()
 def get_permission_data(token: str, code: str) -> requests.Response:
     url = f'{settings.USER_SERVICE_API}/check_permission_access'
     headers = {
-        "Authorization": token,
+        "Authorization": "Bearer " + token,
         "Content-Type": "application/json"
     }
     data = {
@@ -37,15 +37,23 @@ def get_permission_data(token: str, code: str) -> requests.Response:
     return response
 
 
+def extract_token(auth_header: str) -> str:
+    if not auth_header:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authorization header missing"
+        )
+
+    if auth_header.startswith("Bearer "):
+        return auth_header.split(" ", 1)[1]
+
+    return auth_header
+
+
 def rbac(permission_code: str):
     async def checker(request: Request):
         auth_header = request.headers.get("Authorization")
-        if not auth_header or not auth_header.startswith("Bearer "):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Authorization header missing or invalid"
-            )
-
+        extract_token(auth_header)
         permission_data = get_permission_data(auth_header, permission_code)
         permission_data_json = permission_data.json()
         if (
@@ -67,9 +75,7 @@ async def candidate_only(credentials: HTTPAuthorizationCredentials = Depends(sec
     """
     Проверяет токен, is_staff=False и возвращает user_id и токен
     """
-    token = credentials.credentials
-    if token.startswith("Bearer "):
-        token = token.split(" ")[1]
+    token = extract_token(credentials.credentials)
 
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
