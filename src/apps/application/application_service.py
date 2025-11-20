@@ -38,7 +38,7 @@ class ApplicationService:
         """ Получение заявки по uuid """
         if user:
             result = await self.db.execute(
-                select(Application).where(Application.uuid == application_uuid, Application.user_id == int(user["user_id"]))
+                select(Application).where(Application.uuid == application_uuid, Application.user_id == int(user["id"]))
             )
         else:
             result = await self.db.execute(select(Application).where(Application.uuid == application_uuid))
