@@ -63,11 +63,9 @@ def rbac(permission_code: str):
     return checker
 
 
-async def candidate_only(
-    credentials: HTTPAuthorizationCredentials = Depends(security)
-) -> Dict[str, str]:
+async def candidate_only(credentials: HTTPAuthorizationCredentials = Depends(security)) -> Dict:
     """
-    Проверяет токен, is_staff=True и возвращает user_id и токен
+    Проверяет токен, is_staff=False и возвращает user_id и токен
     """
     token = credentials.credentials
     if token.startswith("Bearer "):
@@ -80,10 +78,10 @@ async def candidate_only(
     except JWTError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
 
-    if not payload.get("is_staff", False):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized as staff")
+    if payload.get("is_staff") is not False:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Authorized as not candidate")
 
     user_id = payload.get("id")
     if user_id is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="user_id not found in token")
-    return {"user_id": str(user_id), "token": token}
+    return payload

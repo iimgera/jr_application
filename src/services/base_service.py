@@ -214,7 +214,7 @@ class ProfileService(BaseService):
         if not hasattr(obj, 'user_id'):
             raise ValueError(f"Model {self.model.__name__} doesn't have user_id field")
 
-        if obj.user_id != int(self.user['user_id']):
+        if obj.user_id != int(self.user['id']):
             raise HTTPException(
                 status_code=403,
                 detail=f"Access denied. You don't own this {self.model.__name__}"
@@ -250,7 +250,7 @@ class ProfileService(BaseService):
         Автоматически фильтрует по user_id
         """
         if self.user:
-            filters['user_id'] = int(self.user['user_id'])
+            filters['user_id'] = int(self.user['id'])
 
         return await super().get_all(search, page, limit, **filters)
 
@@ -272,7 +272,7 @@ class ProfileService(BaseService):
 
         # Автоматически добавляем user_id
         data_dict = data.model_dump()
-        data_dict['user_id'] = int(self.user['user_id'])
+        data_dict['user_id'] = int(self.user['id'])
 
         try:
             obj = self.model(**data_dict)
@@ -348,7 +348,7 @@ class ProfileService(BaseService):
         await file_service.save_attachments(
             files=files,
             model_type=model_type,
-            user_id=int(self.user.get("user_id")),
+            user_id=int(self.user.get("id")),
             object_id=obj.uuid,
             attachment_type_id=1,
         )
