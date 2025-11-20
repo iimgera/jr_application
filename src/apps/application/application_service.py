@@ -55,7 +55,7 @@ class ApplicationService:
 
     async def list_applications(self, user: dict, page: int = 1, limit: int = 20, search: str = None, competition_id: int = None) -> list[Application]:
         """ Получение списка заявок """
-        query = select(Application).where(Application.is_active, Application.user_id == int(user["user_id"]))
+        query = select(Application).where(Application.is_active, Application.user_id == int(user["id"]))
         if search:
             search_term = f"%{search}%"
             query = query.filter(
@@ -80,7 +80,7 @@ class ApplicationService:
             number=await self.generate_number(application.competition_id),
             status=ApplicationStatusEnum.created.value,
             submission_datetime=datetime.utcnow(),
-            user_id=int(user.get("user_id"))
+            user_id=int(user.get("id"))
         )
 
         self.db.add(new_application)
