@@ -27,7 +27,17 @@ class RelativeResponse(RelativeBase):
 
 
 class RelativeCreate(RelativeBase):
-    pass
+    user_id: int
+    pin: str
+    citizenship_id: int
+    first_name: str
+    second_name: str
+    last_name: str
+    full_name: str
+    gender_id: int
+    employment_type_id: int
+    relationship_type_id: int
+    additional_info: Optional[str] = None
 
 
 class RelativeUpdate(RelativeBase):

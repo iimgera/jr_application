@@ -7,7 +7,7 @@ from fastapi import status
 from sqlalchemy import or_
 
 from src.apps.attachment.service import FileService
-from src.apps.profile_template.endpoints.work_activity import _reference_dict_to_map
+from src.services.reference import _reference_dict_to_map
 from src.dependencies.database import get_db
 from src.services.pagination import PageSchema, PaginationService
 from src.services.base_service import BaseService
@@ -112,50 +112,15 @@ async def get_relative(relative_uuid: str, db: AsyncSession = Depends(get_db)):
 
 
 @router.post("/public/relatives")
-async def create_relative(
-        user: dict = Depends(candidate_only),
-        data: str= Form(
-            ...,
-            description='JSON данные для Relative '
-                        '{"user_id": 1, '
-                        '"first_name": "John", '
-                        '"second_name": "M.", '
-                        '"last_name": "Doe", '
-                        '"full_name": "John Doe", '
-                        '"pin": "1234567890", '
-                        '"citizenship_id": 1, '
-                        '"gender_id": 1, '
-                        '"employment_type_id": 1, '
-                        '"relationship_type_id": 1, '
-                        '"additional_info": "text"}'
-        ),
-        files: Optional[List[UploadFile]] = File(None),
-        db: AsyncSession = Depends(get_db),
-):
-    if not data:
-        return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"message": "Data is required"})
-    try:
-        relative_data = RelativeCreate(**json.loads(data))
-        if relative_data.citizenship_id:
-            await ReferenceService.get_reference_item("citizenships", relative_data.citizenship_id)
-        if relative_data.employment_type_id:
-            await ReferenceService.get_reference_item("employment_types", relative_data.employment_type_id)
-        if relative_data.relationship_type_id:
-            await ReferenceService.get_reference_item("relationship_types", relative_data.relationship_type_id)
-        relative = await BaseService(db, Relative).create_item(relative_data)
-
-        if files:
-            file_service = FileService(db, user.get("token"))
-            await file_service.save_attachments(
-                files=files,
-                model_type="relative",
-                user_id=int(user.get("user_id")),
-                object_id=relative.uuid,
-                attachment_type_id=1,
-            )
-    except Exception as e:
-        return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"message": str(e)})
-    return JSONResponse(status_code=status.HTTP_201_CREATED, content={"uuid": relative.uuid})
+async def create_relative(relative: RelativeCreate, db: AsyncSession = Depends(get_db)):
+        if relative.citizenship_id:
+            await ReferenceService.get_reference_item("citizenships", relative.citizenship_id)
+        if relative.employment_type_id:
+            await ReferenceService.get_reference_item("employment_types", relative.employment_type_id)
+        if relative.relationship_type_id:
+            await ReferenceService.get_reference_item("relationship_types", relative.relationship_type_id)
+        await BaseService(db, Relative).create_item(relative)
+        return JSONResponse(status_code=status.HTTP_201_CREATED, content={"message": "Relative created"})
 
 
 @router.patch("/public/relatives/{relative_uuid}")
