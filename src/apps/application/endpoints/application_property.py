@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import status
 from fastapi.responses import JSONResponse
@@ -25,7 +25,7 @@ async def list_application_properties(page: int = 1, limit: int = 20, search: st
 @router.get("/public/application_properties/{application_property_uuid}", tags=["Public ApplicationProperty API"],
             response_model=ApplicationPropertyResponse)
 async def get_application_property(application_property_uuid: str, db: AsyncSession = Depends(get_db)):
-    return await BaseService(db, ApplicationProperty).get_by_id(ApplicationProperty, application_property_uuid)
+    return await BaseService(db, ApplicationProperty).get_by_id(application_property_uuid)
 
 
 @router.post("/public/application_properties", tags=["Public ApplicationProperty API"],
@@ -46,4 +46,4 @@ async def update_application_property(application_property_uuid: str, applicatio
 @router.delete("/public/application_properties/{application_property_uuid}", tags=["Public ApplicationProperty API"])
 async def delete_application_property(application_property_uuid: str, db: AsyncSession = Depends(get_db)):
     await BaseService(db, ApplicationProperty).soft_delete(application_property_uuid)
-    return JSONResponse(status_code=status.HTTP_204_NO_CONTENT, content={"message": "Application property deleted"})
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
