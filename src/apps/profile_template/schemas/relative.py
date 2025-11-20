@@ -3,7 +3,6 @@ from typing import Optional
 
 
 class RelativeBase(BaseModel):
-    user_id: int
     pin: Optional[str] = None
     citizenship_id: Optional[int] = None
     first_name: Optional[str] = None
@@ -27,7 +26,6 @@ class RelativeResponse(RelativeBase):
 
 
 class RelativeCreate(RelativeBase):
-    user_id: int
     pin: str
     citizenship_id: int
     first_name: str

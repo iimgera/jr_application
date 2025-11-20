@@ -4,7 +4,6 @@ from pydantic import BaseModel, Field
 
 
 class PropertyBase(BaseModel):
-    user_id: int
     pin: Optional[str] = None
     property_type_id: int
     description: Optional[str] = None
@@ -12,14 +11,13 @@ class PropertyBase(BaseModel):
 
 
 class PropertyCreate(PropertyBase):
-    user_id: int
+    pass
 
 
 class PropertyUpdate(PropertyBase):
-    user_id: int
+    pass
 
 
 class PropertyResponse(PropertyBase):
     uuid: str
-    user_id: int
 

@@ -24,7 +24,7 @@ def get_academic_degree_service(
     return ProfileService(
         db=db,
         model=AcademicDegree,
-        user_id=int(user.get("user_id"))
+        user=user
     )
 
 
@@ -104,7 +104,7 @@ async def create_academic_degree(
             await file_service.save_attachments(
                 files=files,
                 model_type="academic_degree",
-                user_id=int(user.get("user_id")),
+                user_id=int(user.get("id")),
                 object_id=academic_degree.uuid,
                 attachment_type_id=1,
             )

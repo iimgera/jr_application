@@ -102,7 +102,7 @@ async def update_education(
         user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db)
 ):
-    service = ProfileService(db, model=Education, user_id=int(user.get("user_id")))
+    service = ProfileService(db, model=Education, user=user)
     return await service.update_item(education_uuid, education)
 
 
@@ -112,6 +112,6 @@ async def delete_education(
         user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db)
 ):
-    service = ProfileService(db, model=Education, user_id=int(user.get("user_id")))
+    service = ProfileService(db, model=Education, user=user)
     await service.soft_delete(education_uuid)
     return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "Education deleted successfully"})

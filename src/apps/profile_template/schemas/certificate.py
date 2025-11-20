@@ -6,7 +6,6 @@ from pydantic import BaseModel, Field, model_validator
 class CertificateBase(BaseModel):
     topic: str
     issued_by: str
-    user_id: Optional[int] = None
     country_id: int
     city_id: int
     start_date: date
@@ -41,7 +40,6 @@ class CertificateCreate(BaseModel):
 class CertificateUpdate(BaseModel):
     topic: Optional[str] = None
     issued_by: Optional[str] = None
-    user_id: Optional[int] = None
     country_id: Optional[int] = None
     city_id: Optional[int] = None
     start_date: Optional[date] = None
@@ -65,4 +63,3 @@ class CertificateUpdate(BaseModel):
 
 class CertificateResponse(CertificateBase):
     uuid: str
-    user_id: int

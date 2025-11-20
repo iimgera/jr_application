@@ -21,7 +21,6 @@ class EducationBaseSchema(BaseModel):
 
 class EducationResponse(EducationBaseSchema):
     uuid: str
-    user_id: int
 
 
 class EducationCreate(EducationBaseSchema):

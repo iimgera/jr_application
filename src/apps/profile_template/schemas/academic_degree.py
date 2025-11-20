@@ -5,7 +5,6 @@ from pydantic import BaseModel, Field, model_validator
 
 
 class AcademicDegreeBase(BaseModel):
-    user_id: Optional[int] = None
     qualification_degree_id: int
     topic: str
     issued_by: str
@@ -33,7 +32,6 @@ class AcademicDegreeCreate(BaseModel):
 
 
 class AcademicDegreeUpdate(BaseModel):
-    user_id: Optional[int] = None
     qualification_degree_id: Optional[int] = None
     topic: Optional[str] = None
     issued_by: Optional[str] = None
@@ -53,4 +51,3 @@ class AcademicDegreeUpdate(BaseModel):
 
 class AcademicDegreeResponse(AcademicDegreeBase):
     uuid: str
-    user_id: int

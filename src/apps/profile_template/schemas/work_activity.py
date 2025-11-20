@@ -6,7 +6,6 @@ from typing import Optional, Dict
 class WorkActivityBase(BaseModel):
     organization_name: Optional[str] = None
     department_name: Optional[str] = None
-    user_id: int
     position_id: int
     start_date: date
     end_date: Optional[date] = None

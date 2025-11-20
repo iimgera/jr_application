@@ -24,7 +24,7 @@ def get_certificate_service(
     return ProfileService(
         db=db,
         model=Certificate,
-        user_id=int(user.get("user_id"))
+        user=user
     )
 
 
@@ -104,7 +104,7 @@ async def create_certificate(
             await file_service.save_attachments(
                 files=files,
                 model_type="certificate",
-                user_id=int(user.get("user_id")),
+                user_id=int(user.get("id")),
                 object_id=certificate.uuid,
                 attachment_type_id=1,
             )

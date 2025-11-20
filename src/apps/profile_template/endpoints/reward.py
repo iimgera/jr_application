@@ -24,7 +24,7 @@ def get_reward_service(
     return ProfileService(
         db=db,
         model=Reward,
-        user_id=int(user.get("user_id"))
+        user=user
     )
 
 
@@ -103,7 +103,7 @@ async def create_reward(
             await file_service.save_attachments(
                 files=files,
                 model_type="reward",
-                user_id=int(user.get("user_id")),
+                user_id=int(user.get("id")),
                 object_id=reward.uuid,
                 attachment_type_id=1,
             )

@@ -13,7 +13,7 @@ from src.apps.profile_template.schemas.work_activity import (
     WorkActivityResponse,
     WorkActivityUpdate,
 )
-from src.services.base_service import BaseService
+from src.services.base_service import BaseService, ProfileService
 from fastapi.responses import JSONResponse, Response
 from fastapi import status
 from src.services.pagination import PaginationService, PageSchema
@@ -28,7 +28,6 @@ async def list_work_activity(
     page: int = 1,
     limit: int = 20,
     search: str | None = None,
-    user_id: int | None = None,
     position_id: int | None = None,
     actual_work: bool | None = None,
     organization_name: str | None = None,
@@ -37,12 +36,12 @@ async def list_work_activity(
     start_date_to: date | None = None,
     end_date_from: date | None = None,
     end_date_to: date | None = None,
+    user: dict = Depends(candidate_only),
     db: AsyncSession = Depends(get_db),
 ):
-    query = await BaseService(db, WorkActivity).get_all(None, page=page, limit=limit)
-
-    if user_id is not None:
-        query = query.where(WorkActivity.user_id == user_id)
+    # Используем ProfileService для автоматической фильтрации по user_id текущего пользователя
+    service = ProfileService(db, model=WorkActivity, user=user)
+    query = await service.get_all(None, page=page, limit=limit)
     if position_id is not None:
         query = query.where(WorkActivity.position_id == position_id)
     if actual_work is not None:
@@ -86,8 +85,13 @@ async def list_work_activity(
 
 
 @router.get("/public/work_activities/{uuid}", response_model=WorkActivityResponse)
-async def get_work_activity(uuid: str, db: AsyncSession = Depends(get_db)):
-    return await BaseService(db, WorkActivity).get_by_id(WorkActivity, uuid)
+async def get_work_activity(
+    uuid: str,
+    user: dict = Depends(candidate_only),
+    db: AsyncSession = Depends(get_db)
+):
+    service = ProfileService(db, model=WorkActivity, user=user)
+    return await service.get_by_id(uuid, validate_owner=True)
 
 
 @router.post("/public/work_activities")
@@ -96,8 +100,7 @@ async def create_work_activity(
         data: str = Form(
             ...,
             description='JSON данные для WorkActivity '
-                        '{"user_id": 1,'
-                        '"position_id": 1,'
+                        '{"position_id": 1,'
                         '"organization_name": "string",'
                         '"department_name": "string",'
                         '"start_date": "2022-01-01",'
@@ -112,14 +115,15 @@ async def create_work_activity(
 
     try:
         work_activity_data = WorkActivityCreate(**json.loads(data))
-        work_activity = await BaseService(db, WorkActivity).create_item(work_activity_data)
+        service = ProfileService(db, model=WorkActivity, user=user)
+        work_activity = await service.create_item(work_activity_data)
 
         if files:
             file_service = FileService(db, user.get("token"))
             await file_service.save_attachments(
                 files=files,
                 model_type="work_activity",
-                user_id=int(user.get("user_id")),
+                user_id=int(user.get("id")),
                 object_id=work_activity.uuid,
                 attachment_type_id=1,
             )
@@ -129,13 +133,24 @@ async def create_work_activity(
 
 
 @router.patch("/public/work_activities/{uuid}")
-async def update_work_activity(uuid: str, work_activity: WorkActivityUpdate, db: AsyncSession = Depends(get_db)):
+async def update_work_activity(
+    uuid: str,
+    work_activity: WorkActivityUpdate,
+    user: dict = Depends(candidate_only),
+    db: AsyncSession = Depends(get_db)
+):
     await ReferenceService.get_reference_item("position_types", work_activity.position_id)
-    await BaseService(db, WorkActivity).update_item(uuid, work_activity)
+    service = ProfileService(db, model=WorkActivity, user=user)
+    await service.update_item(uuid, work_activity)
     return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "WorkActivity updated"})
 
 
 @router.delete("/public/work_activities/{uuid}")
-async def delete_work_activity(uuid: str, db: AsyncSession = Depends(get_db)):
-    await BaseService(db, WorkActivity).soft_delete(uuid)
+async def delete_work_activity(
+    uuid: str,
+    user: dict = Depends(candidate_only),
+    db: AsyncSession = Depends(get_db)
+):
+    service = ProfileService(db, model=WorkActivity, user=user)
+    await service.soft_delete(uuid)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

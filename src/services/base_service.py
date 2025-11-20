@@ -18,9 +18,10 @@ class BaseService:
     Используется для справочников и публичных данных.
     """
 
-    def __init__(self, db: AsyncSession, model: Type[Base] = None):
+    def __init__(self, db: AsyncSession, model: Type[Base] = None, user: dict = None):
         self.db = db
         self.model = model
+        self.user = user  # Для полей аудита
 
     async def get_by_id(self, item_uuid: str) -> Base:
         """
@@ -102,7 +103,12 @@ class BaseService:
             HTTPException: При ошибке создания
         """
         try:
-            obj = self.model(**data.model_dump())
+            data_dict = data.model_dump()
+            # Автоматически добавляем created_by если есть user
+            if self.user and hasattr(self.model, 'created_by'):
+                data_dict['created_by'] = str(self.user.get('id'))
+            
+            obj = self.model(**data_dict)
             self.db.add(obj)
             await self.db.commit()
             await self.db.refresh(obj)
@@ -139,6 +145,10 @@ class BaseService:
                 detail="No data provided for update"
             )
 
+        # Автоматически добавляем updated_by если есть user
+        if self.user and hasattr(obj, 'updated_by'):
+            update_data['updated_by'] = str(self.user.get('id'))
+
         try:
             for key, value in update_data.items():
                 if hasattr(obj, key):
@@ -169,7 +179,11 @@ class BaseService:
         obj = await self.get_by_id(item_uuid)
 
         try:
-            obj.soft_delete()
+            # Автоматически добавляем deleted_by если есть user
+            user_id = None
+            if self.user:
+                user_id = str(self.user.get('id'))
+            obj.soft_delete(user_id=user_id)
             await self.db.commit()
             await self.db.refresh(obj)
             # logger.info(f"Soft deleted {self.model.__name__} with uuid={item_uuid}")
@@ -214,7 +228,8 @@ class ProfileService(BaseService):
         if not hasattr(obj, 'user_id'):
             raise ValueError(f"Model {self.model.__name__} doesn't have user_id field")
 
-        if obj.user_id != int(self.user['id']):
+        user_id = int(self.user.get('id'))
+        if obj.user_id != user_id:
             raise HTTPException(
                 status_code=403,
                 detail=f"Access denied. You don't own this {self.model.__name__}"
@@ -250,7 +265,7 @@ class ProfileService(BaseService):
         Автоматически фильтрует по user_id
         """
         if self.user:
-            filters['user_id'] = int(self.user['id'])
+            filters['user_id'] = int(self.user.get('id'))
 
         return await super().get_all(search, page, limit, **filters)
 
@@ -270,20 +285,22 @@ class ProfileService(BaseService):
                 detail="User authentication required"
             )
 
-        # Автоматически добавляем user_id
+        # Автоматически добавляем user_id и поля аудита
         data_dict = data.model_dump()
-        data_dict['user_id'] = int(self.user['id'])
+        user_id = int(self.user.get('id'))
+        data_dict['user_id'] = user_id
+        data_dict['created_by'] = str(user_id)
 
         try:
             obj = self.model(**data_dict)
             self.db.add(obj)
             await self.db.commit()
             await self.db.refresh(obj)
-            # logger.info(f"User {self.user_id} created {self.model.__name__} with uuid={obj.uuid}")
+            # logger.info(f"User {user_id} created {self.model.__name__} with uuid={obj.uuid}")
             return obj
         except Exception as e:
             await self.db.rollback()
-            # logger.error(f"Error creating {self.model.__name__} for user {self.user_id}: {e}")
+            # logger.error(f"Error creating {self.model.__name__} for user {user_id}: {e}")
             raise HTTPException(
                 status_code=400,
                 detail=f"Failed to create {self.model.__name__}: {str(e)}"
@@ -304,6 +321,11 @@ class ProfileService(BaseService):
 
         # Запрещаем изменение user_id
         update_data.pop('user_id', None)
+        
+        # Автоматически добавляем updated_by
+        if self.user:
+            user_id = int(self.user.get('id'))
+            update_data['updated_by'] = str(user_id)
 
         try:
             for key, value in update_data.items():
@@ -312,7 +334,7 @@ class ProfileService(BaseService):
 
             await self.db.commit()
             await self.db.refresh(obj)
-            # logger.info(f"User {self.user_id} updated {self.model.__name__} with uuid={item_uuid}")
+            # logger.info(f"User {user_id} updated {self.model.__name__} with uuid={item_uuid}")
             return obj
         except Exception as e:
             await self.db.rollback()
@@ -329,10 +351,14 @@ class ProfileService(BaseService):
         obj = await self.get_by_id(item_uuid, validate_owner=True)
 
         try:
-            obj.soft_delete()
+            # Автоматически добавляем deleted_by
+            user_id = None
+            if self.user:
+                user_id = str(self.user.get('id'))
+            obj.soft_delete(user_id=user_id)
             await self.db.commit()
             await self.db.refresh(obj)
-            # logger.info(f"User {self.user_id} deleted {self.model.__name__} with uuid={item_uuid}")
+            # logger.info(f"User {user_id} deleted {self.model.__name__} with uuid={item_uuid}")
             return obj
         except Exception as e:
             await self.db.rollback()
@@ -343,6 +369,11 @@ class ProfileService(BaseService):
             )
 
     async def save_attachments(self, obj: Base, model_type: str, files: Optional[List[UploadFile]] = File(None)):
+        if not self.user:
+            raise HTTPException(
+                status_code=401,
+                detail="User authentication required"
+            )
         file_service = FileService(self.db, self.user.get("token"))
 
         await file_service.save_attachments(

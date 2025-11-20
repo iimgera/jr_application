@@ -10,7 +10,7 @@ from src.apps.attachment.service import FileService
 from src.services.reference import _reference_dict_to_map
 from src.dependencies.database import get_db
 from src.services.pagination import PageSchema, PaginationService
-from src.services.base_service import BaseService
+from src.services.base_service import BaseService, ProfileService
 from src.apps.profile_template.models import Relative
 from src.apps.profile_template.schemas.relative import (
     RelativeResponse,
@@ -28,7 +28,6 @@ async def list_relatives(
     page: int = 1,
     limit: int = 20,
     search: str = None,
-    user_id: int = None,
     citizenship_id: int = None,
     employment_type_id: int = None,
     relationship_type_id: int = None,
@@ -36,12 +35,12 @@ async def list_relatives(
     full_name: str = None,
     first_name: str = None,
     last_name: str = None,
+    user: dict = Depends(candidate_only),
     db: AsyncSession = Depends(get_db),
 ):
-    query = await BaseService(db, Relative).get_all(None, page=page, limit=limit)
-
-    if user_id is not None:
-        query = query.where(Relative.user_id == user_id)
+    # Используем ProfileService для автоматической фильтрации по user_id текущего пользователя
+    service = ProfileService(db, model=Relative, user=user)
+    query = await service.get_all(None, page=page, limit=limit)
     if citizenship_id is not None:
         query = query.where(Relative.citizenship_id == citizenship_id)
     if employment_type_id is not None:
@@ -107,24 +106,39 @@ async def list_relatives(
 
 
 @router.get("/public/relatives/{relative_uuid}", response_model=RelativeResponse)
-async def get_relative(relative_uuid: str, db: AsyncSession = Depends(get_db)):
-    return await BaseService(db, Relative).get_by_id(Relative, relative_uuid)
+async def get_relative(
+    relative_uuid: str,
+    user: dict = Depends(candidate_only),
+    db: AsyncSession = Depends(get_db)
+):
+    service = ProfileService(db, model=Relative, user=user)
+    return await service.get_by_id(relative_uuid, validate_owner=True)
 
 
 @router.post("/public/relatives")
-async def create_relative(relative: RelativeCreate, db: AsyncSession = Depends(get_db)):
-        if relative.citizenship_id:
-            await ReferenceService.get_reference_item("citizenships", relative.citizenship_id)
-        if relative.employment_type_id:
-            await ReferenceService.get_reference_item("employment_types", relative.employment_type_id)
-        if relative.relationship_type_id:
-            await ReferenceService.get_reference_item("relationship_types", relative.relationship_type_id)
-        await BaseService(db, Relative).create_item(relative)
-        return JSONResponse(status_code=status.HTTP_201_CREATED, content={"message": "Relative created"})
+async def create_relative(
+    relative: RelativeCreate,
+    user: dict = Depends(candidate_only),
+    db: AsyncSession = Depends(get_db)
+):
+    if relative.citizenship_id:
+        await ReferenceService.get_reference_item("citizenships", relative.citizenship_id)
+    if relative.employment_type_id:
+        await ReferenceService.get_reference_item("employment_types", relative.employment_type_id)
+    if relative.relationship_type_id:
+        await ReferenceService.get_reference_item("relationship_types", relative.relationship_type_id)
+    service = ProfileService(db, model=Relative, user=user)
+    await service.create_item(relative)
+    return JSONResponse(status_code=status.HTTP_201_CREATED, content={"message": "Relative created"})
 
 
 @router.patch("/public/relatives/{relative_uuid}")
-async def update_relative(relative_uuid: str, relative: RelativeUpdate, db: AsyncSession = Depends(get_db)):
+async def update_relative(
+    relative_uuid: str,
+    relative: RelativeUpdate,
+    user: dict = Depends(candidate_only),
+    db: AsyncSession = Depends(get_db)
+):
     update_data = relative.model_dump(exclude_unset=True)
     if update_data.get("citizenship_id"):
         await ReferenceService.get_reference_item("citizenships", update_data.get("citizenship_id"))
@@ -133,11 +147,17 @@ async def update_relative(relative_uuid: str, relative: RelativeUpdate, db: Asyn
     if update_data.get("relationship_type_id"):
         await ReferenceService.get_reference_item("relationship_types", update_data.get("relationship_type_id"))
 
-    await BaseService(db, Relative).update_item(relative_uuid, relative)
+    service = ProfileService(db, model=Relative, user=user)
+    await service.update_item(relative_uuid, relative)
     return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "Relative updated"})
 
 
 @router.delete("/public/relatives/{relative_uuid}")
-async def delete_relative(relative_uuid: str, db: AsyncSession = Depends(get_db)):
-    await BaseService(db, Relative).soft_delete(relative_uuid)
+async def delete_relative(
+    relative_uuid: str,
+    user: dict = Depends(candidate_only),
+    db: AsyncSession = Depends(get_db)
+):
+    service = ProfileService(db, model=Relative, user=user)
+    await service.soft_delete(relative_uuid)
     return JSONResponse(status_code=status.HTTP_204_NO_CONTENT, content={"message": "Relative deleted"})

@@ -5,7 +5,6 @@ from pydantic import BaseModel, Field, model_validator
 
 
 class RewardBase(BaseModel):
-    user_id: Optional[int] = None
     incentive_type: str
     issued_by: str
     date: date
@@ -31,7 +30,6 @@ class RewardCreate(BaseModel):
 
 
 class RewardUpdate(BaseModel):
-    user_id: Optional[int] = None
     incentive_type: Optional[str] = None
     issued_by: Optional[str] = None
     date: Optional[date] = None
@@ -50,4 +48,3 @@ class RewardUpdate(BaseModel):
 
 class RewardResponse(RewardBase):
     uuid: str
-    user_id: int
