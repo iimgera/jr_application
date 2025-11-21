@@ -10,6 +10,7 @@ from src.apps.profile_template.models import Certificate
 from src.apps.profile_template.schemas.certificate import CertificateResponse, CertificateCreate, CertificateUpdate
 from src.dependencies.database import get_db
 from src.services.base_service import ProfileService
+from src.services.reference import ReferenceService, _reference_dict_to_map
 from src.services.pagination import PageSchema, PaginationService
 from src.services.rbac import candidate_only
 
@@ -40,7 +41,30 @@ async def list_certificates(
         db: AsyncSession = Depends(get_db)
 ):
     query = await service.get_all(search=search, page=page, limit=limit)
-    return await PaginationService(db, query, page, limit).paginate()
+    paginated = await PaginationService(db, query, page, limit).paginate()
+    refs = {
+        "country_id": ("countries", "country"),
+        "city_id": ("cities", "city"),
+    }
+
+    import asyncio
+    async def _fetch_ref(name: str):
+        try:
+            return await ReferenceService.get_reference_dict(name=name)
+        except Exception:
+            return None
+
+    tasks = {field: asyncio.create_task(_fetch_ref(name)) for field, (name, _) in refs.items()}
+    await asyncio.gather(*tasks.values())
+    maps = {field: _reference_dict_to_map(task.result()) if task.result() else {}
+            for field, task in tasks.items()}
+
+    for item in paginated.get("results", []):
+        for field, (_, out_key) in refs.items():
+            ref_id = item.get(field)
+            ref_map = maps.get(field, {})
+            item[out_key] = ref_map.get(ref_id) or ref_map.get(str(ref_id)) if ref_id else None
+    return paginated
 
 
 @router.get(
@@ -51,7 +75,20 @@ async def get_certificate(
         certificate_uuid: str,
         service: ProfileService = Depends(get_certificate_service)
 ):
-    return await service.get_by_id(certificate_uuid, validate_owner=True)
+    certificate = await service.get_by_id(certificate_uuid, validate_owner=True)
+    result = certificate.__dict__
+
+    if certificate.country_id:
+        try:
+            result["country"] = await ReferenceService.get_reference_item("countries", certificate.country_id)
+        except Exception:
+            result["country"] = None
+    if certificate.city_id:
+        try:
+            result["city"] = await ReferenceService.get_reference_item("cities", certificate.city_id)
+        except Exception:
+            result["city"] = None
+    return result
 
 
 @router.post("/public/certificates")
@@ -96,6 +133,11 @@ async def create_certificate(
             detail={"errors": errors}
         )
 
+    if certificate_data.country_id:
+        await ReferenceService.get_reference_item("countries", certificate_data.country_id)
+    if certificate_data.city_id:
+        await ReferenceService.get_reference_item("cities", certificate_data.city_id)
+
     try:
         certificate = await service.create_item(certificate_data)
 
@@ -125,6 +167,11 @@ async def update_certificate(
         certificate: CertificateUpdate,
         service: ProfileService = Depends(get_certificate_service)
 ):
+    update_data = certificate.model_dump(exclude_unset=True)
+    if update_data.get("country_id"):
+        await ReferenceService.get_reference_item("countries", update_data.get("country_id"))
+    if update_data.get("city_id"):
+        await ReferenceService.get_reference_item("cities", update_data.get("city_id"))
     return await service.update_item(certificate_uuid, certificate)
 
 
