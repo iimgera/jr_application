@@ -119,14 +119,13 @@ async def create_work_activity(
         work_activity = await service.create_item(work_activity_data)
 
         if files:
-            file_service = FileService(db, user.get("token"))
-            await file_service.save_attachments(
-                files=files,
-                model_type="work_activity",
-                user_id=int(user.get("id")),
-                object_id=work_activity.uuid,
-                attachment_type_id=1,
-            )
+            await service.save_attachments(work_activity, "work_activity", files)
+
+        return JSONResponse(
+            status_code=status.HTTP_201_CREATED,
+            content={"uuid": work_activity.uuid}
+        )
+
     except Exception as e:
         await db.rollback()
         raise
