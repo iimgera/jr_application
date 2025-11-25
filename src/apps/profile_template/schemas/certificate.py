@@ -4,13 +4,16 @@ from pydantic import BaseModel, Field, model_validator
 
 
 class CertificateBase(BaseModel):
-    topic: str
-    issued_by: str
-    country_id: int
-    city_id: int
-    start_date: date
+    topic: Optional[str] = None
+    issued_by: Optional[str] = None
+    country_id: Optional[int] = None
+    city_id: Optional[int] = None
+    start_date: Optional[date] = None
     end_date: Optional[date] = None
     additional_info: Optional[str] = Field(default=None, max_length=255)
+
+    class Config:
+        from_attributes = True
 
 
 class CertificateCreate(BaseModel):
@@ -37,15 +40,7 @@ class CertificateCreate(BaseModel):
         return self
 
 
-class CertificateUpdate(BaseModel):
-    topic: Optional[str] = None
-    issued_by: Optional[str] = None
-    country_id: Optional[int] = None
-    city_id: Optional[int] = None
-    start_date: Optional[date] = None
-    end_date: Optional[date] = None
-    additional_info: Optional[str] = Field(default=None, max_length=255)
-
+class CertificateUpdate(CertificateBase):
     @model_validator(mode="after")
     def validate_dates(self):
         start = self.start_date
@@ -63,3 +58,5 @@ class CertificateUpdate(BaseModel):
 
 class CertificateResponse(CertificateBase):
     uuid: str
+    country: Optional[dict] = None
+    city: Optional[dict] = None
