@@ -119,7 +119,6 @@ class FileService:
             files: Iterable[UploadFile],
             *,
             user_id: int,
-            attachment_type_id: int,  # тип справочника (пример 1 - паспорт, 2 - свидетельство о рождении и тд)
             model_type: str,  # модель, к которой относится запись (пример "education", "work_activity")
             object_id: str,  # uuid
     ):
@@ -134,7 +133,7 @@ class FileService:
                     name_ru=f.filename,
                     name_ky=f.filename,
                     user_id=user_id,
-                    attachment_type_id=attachment_type_id,
+                    attachment_type_id=1,
                     model_type=model_type,
                     object_id=object_id,
                     bucket_name=meta.get("bucket_name"),
@@ -153,6 +152,40 @@ class FileService:
         except Exception as e:
             await self.db.rollback()
             raise FileStorageError(f"Failed to save attachments: {e}")
+
+    async def save_attachment(
+            self,
+            file: UploadFile,
+            *,
+            user_id: int,
+            attachment_type: str,  # тип справочника (пример 1 - паспорт, 2 - свидетельство о рождении и тд)
+            model_type: str,  # модель, к которой относится запись (пример "education", "work_activity")
+            object_id: str,  # uuid
+    ):
+
+        """Сохраняет один файл и создаёт Attachment-запись"""
+
+        try:
+            meta = await self._upload_to_storage(file)
+            att = Attachment(
+                name_ru=file.filename,
+                name_ky=file.filename,
+                user_id=user_id,
+                attachment_type=attachment_type,
+                model_type=model_type,
+                object_id=object_id,
+                bucket_name=meta.get("bucket_name"),
+                file_name=meta.get("file_name"),
+                file_path=meta.get("object_name"),
+                file_url=meta.get("url"),
+            )
+            self.db.add(att)
+            await self.db.commit()
+            return att
+
+        except Exception as e:
+            await self.db.rollback()
+            raise FileStorageError(f"Failed to save attachment: {e}")
 
     async def update_attachment(self, object_name: str, file: UploadFile):
         result = await self.db.execute(

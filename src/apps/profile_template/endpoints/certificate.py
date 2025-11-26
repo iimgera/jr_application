@@ -147,8 +147,7 @@ async def create_certificate(
                 files=files,
                 model_type="certificate",
                 user_id=int(user.get("id")),
-                object_id=certificate.uuid,
-                attachment_type_id=1,
+                object_id=certificate.uuid
             )
 
         return JSONResponse(

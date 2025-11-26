@@ -104,8 +104,7 @@ async def create_reward(
                 files=files,
                 model_type="reward",
                 user_id=int(user.get("id")),
-                object_id=reward.uuid,
-                attachment_type_id=1,
+                object_id=reward.uuid
             )
 
         return JSONResponse(

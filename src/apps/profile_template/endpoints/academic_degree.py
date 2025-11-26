@@ -105,8 +105,7 @@ async def create_academic_degree(
                 files=files,
                 model_type="academic_degree",
                 user_id=int(user.get("id")),
-                object_id=academic_degree.uuid,
-                attachment_type_id=1,
+                object_id=academic_degree.uuid
             )
 
         return JSONResponse(

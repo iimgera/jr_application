@@ -110,7 +110,8 @@ async def create_education(
                         '"end_date": "2022-12-31",'
                         '"additional_info": "text"}'
         ),
-        files: Optional[List[UploadFile]] = File(None),
+        copy_of_diploma: Optional[UploadFile] = File(None),
+        archive_report_from_university: Optional[UploadFile] = File(None),
         user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db),
 ):
@@ -122,8 +123,24 @@ async def create_education(
         education_data = EducationCreate(**json.loads(data))
         education = await service.create_item(education_data)
 
-        if files:
-            await service.save_attachments(education, "education", files)
+        file_service = FileService(db, user.get("token"))
+        if copy_of_diploma:
+            await file_service.save_attachment(
+                file=copy_of_diploma,
+                model_type="education",
+                user_id=int(user.get("id")),
+                object_id=education.uuid,
+                attachment_type="copy_of_diploma"
+            )
+
+        if archive_report_from_university:
+            await file_service.save_attachment(
+                file=archive_report_from_university,
+                model_type="education",
+                user_id=int(user.get("id")),
+                object_id=education.uuid,
+                attachment_type="archive_report_from_university"
+            )
 
         return JSONResponse(
             status_code=status.HTTP_201_CREATED,

@@ -1,5 +1,6 @@
+import enum
 import uuid
-from sqlalchemy import Column, String, Integer, Boolean, Date, Text
+from sqlalchemy import Column, String, Integer, Boolean, Date, Text, Enum
 from sqlalchemy.orm import relationship
 
 from src.apps.base_model import BaseAbstractModel
@@ -93,6 +94,11 @@ class Relative(BaseAbstractModel):
     additional_info = Column(String(255), nullable=True)
 
 
+class AttachmentEnum(enum.Enum):
+    copy_of_diploma = "copy_of_diploma"  # копия диплома
+    archive_report_from_university = "archive_report_from_university"  # архивная справка из университета
+
+
 class Attachment(BaseAbstractModel):
     __tablename__ = "attachment"
 
@@ -100,13 +106,14 @@ class Attachment(BaseAbstractModel):
     name_ru = Column(String(255), nullable=True)
     name_ky = Column(String(255), nullable=True)
     user_id = Column(Integer, nullable=False)
-    attachment_type_id = Column(Integer, nullable=True)
+    attachment_type = Column(Enum(AttachmentEnum), nullable=True)
     model_type = Column(String(255), nullable=True)
     object_id = Column(String(255), nullable=True)
     bucket_name = Column(String(255), nullable=True)
     file_name = Column(String(500), nullable=True)
     file_path = Column(String(500), nullable=True)
     file_url = Column(String(500), nullable=True)
+
 
 class Property(BaseAbstractModel):
     __tablename__ = "property"
@@ -117,4 +124,3 @@ class Property(BaseAbstractModel):
     property_type_id = Column(Integer, nullable=False)
     description = Column(Text, nullable=True)
     additional_info = Column(String(255), nullable=True)
-

@@ -208,8 +208,23 @@ class BaseService:
             files=files,
             model_type=model_type,
             user_id=int(self.user.get("id")),
+            object_id=obj.uuid
+        )
+
+    async def save_attachment(self, obj: Base, model_type: str, attachment_type: str, file: Optional[UploadFile] = File(None)):
+        if not self.user:
+            raise HTTPException(
+                status_code=401,
+                detail="User authentication required"
+            )
+        file_service = FileService(self.db, self.user.get("token"))
+
+        await file_service.save_attachment(
+            file=file,
+            model_type=model_type,
+            user_id=int(self.user.get("id")),
             object_id=obj.uuid,
-            attachment_type_id=1,
+            attachment_type=attachment_type,
         )
 
 
