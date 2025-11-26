@@ -66,7 +66,7 @@ async def create_reward(
                         '"date": "2022-01-01",'
                         '"additional_info": "text"}'
         ),
-        files: Optional[List[UploadFile]] = File(None),
+        copy_of_reward: Optional[UploadFile] = File(None),
         service: ProfileService = Depends(get_reward_service),
         user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db),
@@ -97,14 +97,14 @@ async def create_reward(
 
     try:
         reward = await service.create_item(reward_data)
-
-        if files:
-            file_service = FileService(db, user.get("token"))
-            await file_service.save_attachments(
-                files=files,
+        file_service = FileService(db, user.get("token"))
+        if copy_of_reward:
+            await file_service.save_attachment(
+                file=copy_of_reward,
                 model_type="reward",
                 user_id=int(user.get("id")),
-                object_id=reward.uuid
+                object_id=reward.uuid,
+                attachment_type="copy_of_reward"
             )
 
         return JSONResponse(

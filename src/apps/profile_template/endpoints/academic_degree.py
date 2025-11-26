@@ -29,7 +29,7 @@ def get_academic_degree_service(
 
 
 @router.get(
-    "/public/academic-degrees",
+    "/public/academic_degrees",
     response_model=PageSchema[AcademicDegreeResponse]
 )
 async def list_academic_degrees(
@@ -44,7 +44,7 @@ async def list_academic_degrees(
 
 
 @router.get(
-    "/public/academic-degrees/{academic_degree_uuid}",
+    "/public/academic_degrees/{academic_degree_uuid}",
     response_model=AcademicDegreeResponse
 )
 async def get_academic_degree(
@@ -54,11 +54,11 @@ async def get_academic_degree(
     return await service.get_by_id(academic_degree_uuid, validate_owner=True)
 
 
-@router.post("/public/academic-degrees")
+@router.post("/public/academic_degrees")
 async def create_academic_degree(
         data: str = Form(
             ...,
-            description='JSON данные для WorkActivity '
+            description='JSON данные для AcademicDegree '
                         '{"qualification_degree_id": 1,'
                         '"topic": "text",'
                         '"issued_by": "text",'
@@ -67,7 +67,7 @@ async def create_academic_degree(
                         '"city_id": 1,'
                         '"additional_info": "text"}'
         ),
-        files: Optional[List[UploadFile]] = File(None),
+        copy_of_academic_degree: Optional[UploadFile] = File(None),
         service: ProfileService = Depends(get_academic_degree_service),
         user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db),
@@ -99,13 +99,14 @@ async def create_academic_degree(
     try:
         academic_degree = await service.create_item(academic_degree_data)
 
-        if files:
-            file_service = FileService(db, user.get("token"))
-            await file_service.save_attachments(
-                files=files,
+        file_service = FileService(db, user.get("token"))
+        if copy_of_academic_degree:
+            await file_service.save_attachment(
+                file=copy_of_academic_degree,
                 model_type="academic_degree",
                 user_id=int(user.get("id")),
-                object_id=academic_degree.uuid
+                object_id=academic_degree.uuid,
+                attachment_type="copy_of_academic_degree"
             )
 
         return JSONResponse(
@@ -118,7 +119,7 @@ async def create_academic_degree(
         raise
 
 
-@router.patch("/public/academic-degrees/{academic_degree_uuid}", response_model=AcademicDegreeResponse)
+@router.patch("/public/academic_degrees/{academic_degree_uuid}", response_model=AcademicDegreeResponse)
 async def update_academic_degree(
         academic_degree_uuid: str,
         academic_degree: AcademicDegreeUpdate,
@@ -127,7 +128,7 @@ async def update_academic_degree(
     return await service.update_item(academic_degree_uuid, academic_degree)
 
 
-@router.delete("/public/academic-degrees/{academic_degree_uuid}")
+@router.delete("/public/academic_degrees/{academic_degree_uuid}")
 async def delete_academic_degree(
         academic_degree_uuid: str,
         service: ProfileService = Depends(get_academic_degree_service)

@@ -18,6 +18,9 @@ depends_on: Union[str, Sequence[str], None] = None
 attachment_enum = sa.Enum(
     'copy_of_diploma',
     'archive_report_from_university',
+    'copy_if_certificate',
+    'copy_of_academic_degree',
+    'copy_of_reward',
     name='attachmentenum'
 )
 

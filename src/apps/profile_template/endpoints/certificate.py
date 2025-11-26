@@ -104,7 +104,7 @@ async def create_certificate(
                         '"end_date": "2022-12-31",'
                         '"additional_info": "text"}'
         ),
-        files: Optional[List[UploadFile]] = File(None),
+        copy_of_certificate: Optional[UploadFile] = File(None),
         service: ProfileService = Depends(get_certificate_service),
         user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db),
@@ -141,13 +141,14 @@ async def create_certificate(
     try:
         certificate = await service.create_item(certificate_data)
 
-        if files:
-            file_service = FileService(db, user.get("token"))
-            await file_service.save_attachments(
-                files=files,
+        file_service = FileService(db, user.get("token"))
+        if copy_of_certificate:
+            await file_service.save_attachment(
+                file=copy_of_certificate,
                 model_type="certificate",
                 user_id=int(user.get("id")),
-                object_id=certificate.uuid
+                object_id=certificate.uuid,
+                attachment_type="copy_of_certificate"
             )
 
         return JSONResponse(

@@ -97,6 +97,9 @@ class Relative(BaseAbstractModel):
 class AttachmentEnum(enum.Enum):
     copy_of_diploma = "copy_of_diploma"  # копия диплома
     archive_report_from_university = "archive_report_from_university"  # архивная справка из университета
+    copy_of_certificate = "copy_of_certificate"  # копия сертификата
+    copy_of_academic_degree = "copy_of_academic_degree"  # копия ученого степени
+    copy_of_reward = "copy_of_reward"  # копия награды
 
 
 class Attachment(BaseAbstractModel):

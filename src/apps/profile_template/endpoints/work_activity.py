@@ -106,7 +106,6 @@ async def create_work_activity(
                         '"end_date": "2022-12-31",'
                         '"actual_work": false}'
         ),
-        files: Optional[List[UploadFile]] = File(None),
         user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db),
 ):
@@ -117,9 +116,6 @@ async def create_work_activity(
         work_activity_data = WorkActivityCreate(**json.loads(data))
         service = ProfileService(db, model=WorkActivity, user=user)
         work_activity = await service.create_item(work_activity_data)
-
-        if files:
-            await service.save_attachments(work_activity, "work_activity", files)
 
         return JSONResponse(
             status_code=status.HTTP_201_CREATED,
