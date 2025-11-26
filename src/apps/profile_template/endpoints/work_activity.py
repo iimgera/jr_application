@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse, Response
 from fastapi import status
 from src.services.pagination import PaginationService, PageSchema
 from src.services.rbac import candidate_only
-from src.services.reference import ReferenceService, _reference_dict_to_map
+from src.services.reference import ReferenceService
 
 router = APIRouter(tags=["Profile WorkActivity API"])
 
@@ -70,17 +70,13 @@ async def list_work_activity(
         query = query.where(WorkActivity.end_date <= end_date_to)
 
     paginated = await PaginationService(db, query, page, limit).paginate()
-    try:
-        positions = await ReferenceService.get_reference_dict(name="position_types")
-        positions_map = _reference_dict_to_map(positions)
-    except HTTPException:
-        positions_map = {}
-    except Exception:
-        positions_map = {}
-    for item in paginated.get("results", []):
-        pid = item.get("position_id")
-        pos = positions_map.get(pid)
-        item["position"] = pos
+
+    refs = {
+        "position_id": ("position_types", "position"),
+    }
+
+    await ReferenceService.enrich_with_references(paginated.get("results", []), refs)
+
     return paginated
 
 
@@ -91,7 +87,16 @@ async def get_work_activity(
     db: AsyncSession = Depends(get_db)
 ):
     service = ProfileService(db, model=WorkActivity, user=user)
-    return await service.get_by_id(uuid, validate_owner=True)
+    work_activity = await service.get_by_id(uuid, validate_owner=True)
+    result = work_activity.__dict__
+
+    refs = {
+        "position_id": ("position_types", "position"),
+    }
+
+    await ReferenceService.enrich_item_with_references(result, refs)
+
+    return result
 
 
 @router.post("/public/work_activities")
@@ -114,6 +119,11 @@ async def create_work_activity(
 
     try:
         work_activity_data = WorkActivityCreate(**json.loads(data))
+
+        await ReferenceService.validate_reference_ids({
+            "position_types": work_activity_data.position_id,
+        })
+
         service = ProfileService(db, model=WorkActivity, user=user)
         work_activity = await service.create_item(work_activity_data)
 
@@ -134,7 +144,11 @@ async def update_work_activity(
     user: dict = Depends(candidate_only),
     db: AsyncSession = Depends(get_db)
 ):
-    await ReferenceService.get_reference_item("position_types", work_activity.position_id)
+    update_data = work_activity.model_dump(exclude_unset=True)
+    await ReferenceService.validate_reference_ids({
+        "position_types": update_data.get("position_id"),
+    })
+
     service = ProfileService(db, model=WorkActivity, user=user)
     await service.update_item(uuid, work_activity)
     return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "WorkActivity updated"})

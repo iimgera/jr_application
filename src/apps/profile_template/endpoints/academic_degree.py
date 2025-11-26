@@ -12,20 +12,10 @@ from src.dependencies.database import get_db
 from src.services.base_service import ProfileService
 from src.services.pagination import PageSchema, PaginationService
 from src.services.rbac import candidate_only
+from src.services.reference import ReferenceService
 
 
 router = APIRouter(tags=['Profile AcademicDegree API'])
-
-
-def get_academic_degree_service(
-        db: AsyncSession = Depends(get_db),
-        user: dict = Depends(candidate_only)
-) -> ProfileService:
-    return ProfileService(
-        db=db,
-        model=AcademicDegree,
-        user=user
-    )
 
 
 @router.get(
@@ -36,11 +26,22 @@ async def list_academic_degrees(
         page: int = 1,
         limit: int = 20,
         search: str = None,
-        service: ProfileService = Depends(get_academic_degree_service),
+        user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db)
 ):
+    service = ProfileService(db, model=AcademicDegree, user=user)
     query = await service.get_all(search=search, page=page, limit=limit)
-    return await PaginationService(db, query, page, limit).paginate()
+    paginated = await PaginationService(db, query, page, limit).paginate()
+
+    refs = {
+        "qualification_degree_id": ("qualification_degrees", "qualification_degree"),
+        "country_id": ("countries", "country"),
+        "city_id": ("cities", "city"),
+    }
+
+    await ReferenceService.enrich_with_references(paginated.get("results", []), refs)
+
+    return paginated
 
 
 @router.get(
@@ -49,9 +50,22 @@ async def list_academic_degrees(
 )
 async def get_academic_degree(
         academic_degree_uuid: str,
-        service: ProfileService = Depends(get_academic_degree_service)
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db)
 ):
-    return await service.get_by_id(academic_degree_uuid, validate_owner=True)
+    service = ProfileService(db, model=AcademicDegree, user=user)
+    academic_degree = await service.get_by_id(academic_degree_uuid, validate_owner=True)
+    result = academic_degree.__dict__
+
+    refs = {
+        "qualification_degree_id": ("qualification_degrees", "qualification_degree"),
+        "country_id": ("countries", "country"),
+        "city_id": ("cities", "city"),
+    }
+
+    await ReferenceService.enrich_item_with_references(result, refs)
+
+    return result
 
 
 @router.post("/public/academic_degrees")
@@ -68,7 +82,6 @@ async def create_academic_degree(
                         '"additional_info": "text"}'
         ),
         copy_of_academic_degree: Optional[UploadFile] = File(None),
-        service: ProfileService = Depends(get_academic_degree_service),
         user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db),
 ):
@@ -96,7 +109,14 @@ async def create_academic_degree(
             detail={"errors": errors}
         )
 
+    await ReferenceService.validate_reference_ids({
+        "qualification_degrees": academic_degree_data.qualification_degree_id,
+        "countries": academic_degree_data.country_id,
+        "cities": academic_degree_data.city_id,
+    })
+
     try:
+        service = ProfileService(db, model=AcademicDegree, user=user)
         academic_degree = await service.create_item(academic_degree_data)
 
         file_service = FileService(db, user.get("token"))
@@ -123,15 +143,26 @@ async def create_academic_degree(
 async def update_academic_degree(
         academic_degree_uuid: str,
         academic_degree: AcademicDegreeUpdate,
-        service: ProfileService = Depends(get_academic_degree_service)
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db)
 ):
+    update_data = academic_degree.model_dump(exclude_unset=True)
+    await ReferenceService.validate_reference_ids({
+        "qualification_degrees": update_data.get("qualification_degree_id"),
+        "countries": update_data.get("country_id"),
+        "cities": update_data.get("city_id"),
+    })
+
+    service = ProfileService(db, model=AcademicDegree, user=user)
     return await service.update_item(academic_degree_uuid, academic_degree)
 
 
 @router.delete("/public/academic_degrees/{academic_degree_uuid}")
 async def delete_academic_degree(
         academic_degree_uuid: str,
-        service: ProfileService = Depends(get_academic_degree_service)
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db)
 ):
+    service = ProfileService(db, model=AcademicDegree, user=user)
     await service.soft_delete(academic_degree_uuid)
     return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "Academic degree deleted successfully"})

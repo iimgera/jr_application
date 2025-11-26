@@ -1,12 +1,15 @@
-from fastapi import APIRouter, Depends, status, Response
-from sqlalchemy.ext.asyncio import AsyncSession
+import json
 
+from fastapi import APIRouter, Depends, status, Response, Form
+from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi.responses import JSONResponse
 from src.apps.profile_template.models import Property
 from src.apps.profile_template.schemas.property import PropertyResponse, PropertyCreate, PropertyUpdate
 from src.dependencies.database import get_db
 from src.services.base_service import BaseService, ProfileService
 from src.services.pagination import PageSchema, PaginationService
 from src.services.rbac import candidate_only
+from src.services.reference import ReferenceService
 
 router = APIRouter(tags=['Profile Property API'])
 
@@ -24,7 +27,15 @@ async def list_property(
 ):
     service = ProfileService(db, model=Property, user=user)
     query = await service.get_all(search, page=page, limit=limit)
-    return await PaginationService(db, query, page, limit).paginate()
+    paginated = await PaginationService(db, query, page, limit).paginate()
+
+    refs = {
+        "property_type_id": ("property_types", "property_type"),
+    }
+
+    await ReferenceService.enrich_with_references(paginated.get("results", []), refs)
+
+    return paginated
 
 
 @router.get(
@@ -37,7 +48,16 @@ async def get_property(
     db: AsyncSession = Depends(get_db)
 ):
     service = ProfileService(db, model=Property, user=user)
-    return await service.get_by_id(property_uuid, validate_owner=True)
+    property_item = await service.get_by_id(property_uuid, validate_owner=True)
+    result = property_item.__dict__
+
+    refs = {
+        "property_type_id": ("property_types", "property_type"),
+    }
+
+    await ReferenceService.enrich_item_with_references(result, refs)
+
+    return result
 
 
 @router.post(
@@ -46,12 +66,37 @@ async def get_property(
     status_code=status.HTTP_201_CREATED,
 )
 async def create_property(
-        property_create: PropertyCreate,
+        data: str = Form(
+            ...,
+            description='JSON данные для Property. '
+                        '{"property_type_id": 1,'
+                        '"pin": "12345678901234",'
+                        '"description": "text",'
+                        '"additional_info": "text"}'
+        ),
         user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db)
 ):
-    service = ProfileService(db=db, model=Property, user=user)
-    return await service.create_item(property_create)
+    if not data:
+        return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"message": "Data is required"})
+
+    try:
+        property_data = PropertyCreate(**json.loads(data))
+
+        await ReferenceService.validate_reference_ids({
+            "property_types": property_data.property_type_id,
+        })
+
+        service = ProfileService(db, model=Property, user=user)
+        property = await service.create_item(property_data)
+
+        return JSONResponse(
+            status_code=status.HTTP_201_CREATED,
+            content={"uuid": property.uuid}
+        )
+    except Exception as e:
+        await db.rollback()
+        raise
 
 
 @router.patch(
@@ -65,6 +110,11 @@ async def update_property(
     user: dict = Depends(candidate_only),
     db: AsyncSession = Depends(get_db)
 ):
+    update_data = property_update.model_dump(exclude_unset=True)
+    await ReferenceService.validate_reference_ids({
+        "property_types": update_data.get("property_type_id"),
+    })
+
     service = ProfileService(db, model=Property, user=user)
     return await service.update_item(property_uuid, property_update)
 

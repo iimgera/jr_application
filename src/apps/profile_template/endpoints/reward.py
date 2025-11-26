@@ -12,20 +12,10 @@ from src.dependencies.database import get_db
 from src.services.base_service import ProfileService
 from src.services.pagination import PageSchema, PaginationService
 from src.services.rbac import candidate_only
+from src.services.reference import ReferenceService
 
 
 router = APIRouter(tags=['Profile Rewards API'])
-
-
-def get_reward_service(
-        db: AsyncSession = Depends(get_db),
-        user: dict = Depends(candidate_only)
-) -> ProfileService:
-    return ProfileService(
-        db=db,
-        model=Reward,
-        user=user
-    )
 
 
 @router.get(
@@ -36,11 +26,21 @@ async def list_rewards(
         page: int = 1,
         limit: int = 20,
         search: str = None,
-        service: ProfileService = Depends(get_reward_service),
+        user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db)
 ):
+    service = ProfileService(db, model=Reward, user=user)
     query = await service.get_all(search=search, page=page, limit=limit)
-    return await PaginationService(db, query, page, limit).paginate()
+    paginated = await PaginationService(db, query, page, limit).paginate()
+
+    refs = {
+        "country_id": ("countries", "country"),
+        "city_id": ("cities", "city"),
+    }
+
+    await ReferenceService.enrich_with_references(paginated.get("results", []), refs)
+
+    return paginated
 
 
 @router.get(
@@ -49,9 +49,21 @@ async def list_rewards(
 )
 async def get_reward(
         reward_uuid: str,
-        service: ProfileService = Depends(get_reward_service)
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db)
 ):
-    return await service.get_by_id(reward_uuid, validate_owner=True)
+    service = ProfileService(db, model=Reward, user=user)
+    reward = await service.get_by_id(reward_uuid, validate_owner=True)
+    result = reward.__dict__
+
+    refs = {
+        "country_id": ("countries", "country"),
+        "city_id": ("cities", "city"),
+    }
+
+    await ReferenceService.enrich_item_with_references(result, refs)
+
+    return result
 
 
 @router.post("/public/rewards")
@@ -67,7 +79,6 @@ async def create_reward(
                         '"additional_info": "text"}'
         ),
         copy_of_reward: Optional[UploadFile] = File(None),
-        service: ProfileService = Depends(get_reward_service),
         user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db),
 ):
@@ -95,7 +106,13 @@ async def create_reward(
             detail={"errors": errors}
         )
 
+    await ReferenceService.validate_reference_ids({
+        "countries": reward_data.country_id,
+        "cities": reward_data.city_id,
+    })
+
     try:
+        service = ProfileService(db, model=Reward, user=user)
         reward = await service.create_item(reward_data)
         file_service = FileService(db, user.get("token"))
         if copy_of_reward:
@@ -121,15 +138,25 @@ async def create_reward(
 async def update_reward(
         reward_uuid: str,
         reward: RewardUpdate,
-        service: ProfileService = Depends(get_reward_service)
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db)
 ):
+    update_data = reward.model_dump(exclude_unset=True)
+    await ReferenceService.validate_reference_ids({
+        "countries": update_data.get("country_id"),
+        "cities": update_data.get("city_id"),
+    })
+
+    service = ProfileService(db, model=Reward, user=user)
     return await service.update_item(reward_uuid, reward)
 
 
 @router.delete("/public/rewards/{reward_uuid}")
 async def delete_reward(
         reward_uuid: str,
-        service: ProfileService = Depends(get_reward_service)
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db)
 ):
+    service = ProfileService(db, model=Reward, user=user)
     await service.soft_delete(reward_uuid)
     return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "Reward deleted successfully"})

@@ -12,7 +12,7 @@ from src.services.base_service import BaseService, ProfileService
 from src.apps.attachment.service import FileService
 from src.services.pagination import PageSchema, PaginationService
 from src.services.rbac import candidate_only
-from src.services.reference import ReferenceService, _reference_dict_to_map
+from src.services.reference import ReferenceService
 
 router = APIRouter(tags=["Profile Education API"])
 
@@ -55,32 +55,7 @@ async def list_educations(
         "city_id": ("cities", "city"),
     }
 
-    import asyncio
-    async def _fetch_ref(name: str):
-        try:
-            return await ReferenceService.get_reference_dict(name=name)
-        except Exception:
-            return None
-
-    tasks = {field: asyncio.create_task(_fetch_ref(name)) for field, (name, _) in refs.items()}
-    await asyncio.gather(*tasks.values())
-
-    maps = {}
-    for field, task in tasks.items():
-        reference_dict = task.result()
-        maps[field] = _reference_dict_to_map(reference_dict) if reference_dict else {}
-
-    for item in paginated.get("results", []):
-        for field, (_name, out_key) in refs.items():
-            pid = item.get(field)
-            ref_map = maps.get(field, {})
-            pos = ref_map.get(pid)
-            if pos is None:
-                try:
-                    pos = ref_map.get(str(pid))
-                except Exception:
-                    pos = None
-            item[out_key] = pos
+    await ReferenceService.enrich_with_references(paginated.get("results", []), refs)
 
     return paginated
 
@@ -92,7 +67,21 @@ async def get_education(
         db: AsyncSession = Depends(get_db)
 ):
     service = ProfileService(db, model=Education, user=user)
-    return await service.get_by_id(education_uuid, validate_owner=True)
+    education = await service.get_by_id(education_uuid, validate_owner=True)
+    result = education.__dict__
+
+    refs = {
+        "university_id": ("universities", "university"),
+        "specialization_id": ("specializations", "specialization"),
+        "study_form_id": ("study_forms", "study_form"),
+        "degree_id": ("education_degrees", "degree"),
+        "country_id": ("countries", "country"),
+        "city_id": ("cities", "city"),
+    }
+
+    await ReferenceService.enrich_item_with_references(result, refs)
+
+    return result
 
 
 @router.post("/public/educations")
@@ -121,6 +110,16 @@ async def create_education(
     try:
         service = ProfileService(db=db, model=Education, user=user)
         education_data = EducationCreate(**json.loads(data))
+
+        await ReferenceService.validate_reference_ids({
+            "universities": education_data.university_id,
+            "specializations": education_data.specialization_id,
+            "study_forms": education_data.study_form_id,
+            "education_degrees": education_data.degree_id,
+            "countries": education_data.country_id,
+            "cities": education_data.city_id,
+        })
+
         education = await service.create_item(education_data)
 
         file_service = FileService(db, user.get("token"))
@@ -160,6 +159,17 @@ async def update_education(
         db: AsyncSession = Depends(get_db)
 ):
     service = ProfileService(db, model=Education, user=user)
+
+    update_data = education.model_dump(exclude_unset=True)
+    await ReferenceService.validate_reference_ids({
+        "universities": update_data.get("university_id"),
+        "specializations": update_data.get("specialization_id"),
+        "study_forms": update_data.get("study_form_id"),
+        "education_degrees": update_data.get("degree_id"),
+        "countries": update_data.get("country_id"),
+        "cities": update_data.get("city_id"),
+    })
+
     return await service.update_item(education_uuid, education)
 
 

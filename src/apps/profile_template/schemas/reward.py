@@ -8,9 +8,10 @@ class RewardBase(BaseModel):
     incentive_type: str
     issued_by: str
     date: date
-    country_id: int
-    city_id: int
     additional_info: Optional[str] = Field(default=None, max_length=255)
+
+    class Config:
+        from_attributes = True
 
 
 class RewardCreate(BaseModel):
@@ -48,3 +49,5 @@ class RewardUpdate(BaseModel):
 
 class RewardResponse(RewardBase):
     uuid: str
+    country: Optional[dict] = None
+    city: Optional[dict] = None
