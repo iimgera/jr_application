@@ -86,6 +86,7 @@ class Relative(BaseAbstractModel):
     second_name = Column(String(255), nullable=True)
     last_name = Column(String(255), nullable=True)
     full_name = Column(String(255), nullable=True)
+    birth_date = Column(Date, nullable=True)
     gender_id = Column(Integer, nullable=True) # Todo сделать как остальные
     employment_type_id = Column(Integer, nullable=True)
     relationship_type_id = Column(Integer, nullable=True)
