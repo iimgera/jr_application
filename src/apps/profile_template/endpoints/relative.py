@@ -31,41 +31,19 @@ async def list_relatives(
     citizenship_id: int = None,
     employment_type_id: int = None,
     relationship_type_id: int = None,
-    pin: str = None,
-    full_name: str = None,
-    first_name: str = None,
-    last_name: str = None,
     user: dict = Depends(candidate_only),
     db: AsyncSession = Depends(get_db),
 ):
     # Используем ProfileService для автоматической фильтрации по user_id текущего пользователя
     service = ProfileService(db, model=Relative, user=user)
-    query = await service.get_all(None, page=page, limit=limit)
-    if citizenship_id is not None:
-        query = query.where(Relative.citizenship_id == citizenship_id)
-    if employment_type_id is not None:
-        query = query.where(Relative.employment_type_id == employment_type_id)
-    if relationship_type_id is not None:
-        query = query.where(Relative.relationship_type_id == relationship_type_id)
-    if pin:
-        query = query.where(Relative.pin == pin)
-
-    if full_name:
-        query = query.where(Relative.full_name.ilike(f"%{full_name}%"))
-    if first_name:
-        query = query.where(Relative.first_name.ilike(f"%{first_name}%"))
-    if last_name:
-        query = query.where(Relative.last_name.ilike(f"%{last_name}%"))
-
-    if search:
-        query = query.where(
-            or_(
-                Relative.full_name.ilike(f"%{search}%"),
-                Relative.first_name.ilike(f"%{search}%"),
-                Relative.last_name.ilike(f"%{search}%"),
-                Relative.pin.ilike(f"%{search}%"),
-            )
-        )
+    query = await service.get_all(
+        search=search,
+        page=page,
+        limit=limit,
+        citizenship_id=citizenship_id,
+        employment_type_id=employment_type_id,
+        relationship_type_id=relationship_type_id
+    )
 
     paginated = await PaginationService(db, query, page, limit).paginate()
 

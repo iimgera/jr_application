@@ -12,6 +12,7 @@ from src.services.base_service import BaseService, ProfileService
 from src.apps.attachment.service import FileService
 from src.services.pagination import PageSchema, PaginationService
 from src.services.rbac import candidate_only
+from src.services.reference import ReferenceService, _reference_dict_to_map
 
 router = APIRouter(tags=["Profile Education API"])
 
@@ -42,7 +43,46 @@ async def list_educations(
         country_id=country_id,
         city_id=city_id
     )
-    return await PaginationService(db, query, page, limit).paginate()
+
+    paginated = await PaginationService(db, query, page, limit).paginate()
+
+    refs = {
+        "university_id": ("universities", "university"),
+        "specialization_id": ("specializations", "specialization"),
+        "study_form_id": ("study_forms", "study_form"),
+        "degree_id": ("education_degrees", "degree"),
+        "country_id": ("countries", "country"),
+        "city_id": ("cities", "city"),
+    }
+
+    import asyncio
+    async def _fetch_ref(name: str):
+        try:
+            return await ReferenceService.get_reference_dict(name=name)
+        except Exception:
+            return None
+
+    tasks = {field: asyncio.create_task(_fetch_ref(name)) for field, (name, _) in refs.items()}
+    await asyncio.gather(*tasks.values())
+
+    maps = {}
+    for field, task in tasks.items():
+        reference_dict = task.result()
+        maps[field] = _reference_dict_to_map(reference_dict) if reference_dict else {}
+
+    for item in paginated.get("results", []):
+        for field, (_name, out_key) in refs.items():
+            pid = item.get(field)
+            ref_map = maps.get(field, {})
+            pos = ref_map.get(pid)
+            if pos is None:
+                try:
+                    pos = ref_map.get(str(pid))
+                except Exception:
+                    pos = None
+            item[out_key] = pos
+
+    return paginated
 
 
 @router.get("/public/educations/{education_uuid}", response_model=EducationResponse)

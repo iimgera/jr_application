@@ -21,6 +21,12 @@ class EducationBaseSchema(BaseModel):
 
 class EducationResponse(EducationBaseSchema):
     uuid: str
+    university: Optional[dict] = None
+    specialization: Optional[dict] = None
+    study_form: Optional[dict] = None
+    degree: Optional[dict] = None
+    country: Optional[dict] = None
+    city: Optional[dict] = None
 
 
 class EducationCreate(EducationBaseSchema):
