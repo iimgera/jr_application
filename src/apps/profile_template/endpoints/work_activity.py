@@ -80,14 +80,14 @@ async def list_work_activity(
     return paginated
 
 
-@router.get("/public/work_activities/{uuid}", response_model=WorkActivityResponse)
+@router.get("/public/work_activities/{work_activity_uuid}", response_model=WorkActivityResponse)
 async def get_work_activity(
-    uuid: str,
+    work_activity_uuid: str,
     user: dict = Depends(candidate_only),
     db: AsyncSession = Depends(get_db)
 ):
     service = ProfileService(db, model=WorkActivity, user=user)
-    work_activity = await service.get_by_id(uuid, validate_owner=True)
+    work_activity = await service.get_by_id(work_activity_uuid, validate_owner=True)
     result = work_activity.__dict__
 
     refs = {
@@ -137,9 +137,9 @@ async def create_work_activity(
         raise
 
 
-@router.patch("/public/work_activities/{uuid}")
+@router.patch("/public/work_activities/{work_activity_uuid}")
 async def update_work_activity(
-    uuid: str,
+    work_activity_uuid: str,
     work_activity: WorkActivityUpdate,
     user: dict = Depends(candidate_only),
     db: AsyncSession = Depends(get_db)
@@ -150,16 +150,16 @@ async def update_work_activity(
     })
 
     service = ProfileService(db, model=WorkActivity, user=user)
-    await service.update_item(uuid, work_activity)
+    await service.update_item(work_activity_uuid, work_activity)
     return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "ok"})
 
 
-@router.delete("/public/work_activities/{uuid}")
+@router.delete("/public/work_activities/{work_activity_uuid}")
 async def delete_work_activity(
-    uuid: str,
+    work_activity_uuid: str,
     user: dict = Depends(candidate_only),
     db: AsyncSession = Depends(get_db)
 ):
     service = ProfileService(db, model=WorkActivity, user=user)
-    await service.soft_delete(uuid)
+    await service.soft_delete(work_activity_uuid)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
