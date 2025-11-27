@@ -3,7 +3,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import status
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from src.apps.profile_template.models import Education
 from src.apps.profile_template.schemas.education import EducationResponse, EducationCreate, \
     EducationUpdate
@@ -182,4 +182,4 @@ async def delete_education(
 ):
     service = ProfileService(db, model=Education, user=user)
     await service.soft_delete(education_uuid)
-    return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "Education deleted successfully"})
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

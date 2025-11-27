@@ -1,6 +1,6 @@
 import json
 from typing import List, Optional
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi import APIRouter, Depends, status, UploadFile, File, Form, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from pydantic import ValidationError
@@ -166,4 +166,4 @@ async def delete_academic_degree(
 ):
     service = ProfileService(db, model=AcademicDegree, user=user)
     await service.soft_delete(academic_degree_uuid)
-    return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "Academic degree deleted successfully"})
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

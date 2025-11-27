@@ -2,7 +2,7 @@ import json
 from typing import Optional, List
 from fastapi import APIRouter, Depends, Form, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi import status
 from sqlalchemy import or_
 
@@ -153,4 +153,4 @@ async def delete_relative(
 ):
     service = ProfileService(db, model=Relative, user=user)
     await service.soft_delete(relative_uuid)
-    return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "Relative deleted successfully"})
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

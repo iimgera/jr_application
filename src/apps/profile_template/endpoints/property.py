@@ -115,9 +115,8 @@ async def update_property(
     await service.update_item(property_uuid, property_update)
     return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "ok"})
 
-@router.delete(
-    "/public/property/{property_uuid}",
-)
+
+@router.delete("/public/property/{property_uuid}",)
 async def delete_property(
     property_uuid: str,
     user: dict = Depends(candidate_only),
