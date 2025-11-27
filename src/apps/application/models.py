@@ -5,6 +5,7 @@ import uuid
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from src.apps.base_model import BaseAbstractModel
+from src.apps.profile_template.models import GenderEnum
 
 
 class LanguageEnum(enum.Enum):
@@ -116,7 +117,7 @@ class ApplicationApplicant(BaseAbstractModel):
     full_name = Column(String(255), nullable=True)
     birth_date = Column(DateTime(timezone=True), nullable=True)
     email = Column(String, nullable=True)
-    gender_id = Column(Integer, nullable=True)  # FK to ref_app
+    gender = Column(Enum(GenderEnum), nullable=True)
     phone = Column(String(20), nullable=True)
     registered_address = Column(String(255), nullable=True)
     actual_address = Column(String(255), nullable=True)
@@ -218,7 +219,7 @@ class ApplicationRelative(BaseAbstractModel):
     second_name = Column(String(255), nullable=True)
     last_name = Column(String(255), nullable=True)
     full_name = Column(String(255), nullable=True)
-    gender_id = Column(Integer, nullable=True)  # FK to ref_app
+    gender = Column(Enum(GenderEnum), nullable=True)
     employment_type_id = Column(Integer, nullable=True)  # FK to ref_app
     relationship_type_id = Column(Integer, nullable=True)  # FK to ref_app
     additional_info = Column(String(255), nullable=True)

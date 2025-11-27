@@ -5,6 +5,10 @@ from sqlalchemy.orm import relationship
 
 from src.apps.base_model import BaseAbstractModel
 
+class GenderEnum(enum.Enum):
+    male = "male"
+    female = "female"
+
 
 class Education(BaseAbstractModel):
     __tablename__ = "education"
@@ -87,7 +91,7 @@ class Relative(BaseAbstractModel):
     last_name = Column(String(255), nullable=True)
     full_name = Column(String(255), nullable=True)
     birth_date = Column(Date, nullable=True)
-    gender_id = Column(Integer, nullable=True) # Todo сделать как остальные
+    gender = Column(Enum(GenderEnum), nullable=True)
     employment_type_id = Column(Integer, nullable=True)
     relationship_type_id = Column(Integer, nullable=True)
     additional_info = Column(String(255), nullable=True)
