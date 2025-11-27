@@ -19,7 +19,6 @@ class RewardCreate(BaseModel):
     issued_by: str
     date: date
     country_id: int
-    city_id: int
     additional_info: Optional[str] = Field(default=None, max_length=255)
 
     @model_validator(mode='after')
@@ -35,7 +34,6 @@ class RewardUpdate(BaseModel):
     issued_by: Optional[str] = None
     date: Optional[date] = None
     country_id: Optional[int] = None
-    city_id: Optional[int] = None
     additional_info: Optional[str] = Field(default=None, max_length=255)
 
     @model_validator(mode='after')
@@ -50,4 +48,3 @@ class RewardUpdate(BaseModel):
 class RewardResponse(RewardBase):
     uuid: str
     country: Optional[dict] = None
-    city: Optional[dict] = None

@@ -35,7 +35,6 @@ async def list_rewards(
 
     refs = {
         "country_id": ("countries", "country"),
-        "city_id": ("cities", "city"),
     }
 
     await ReferenceService.enrich_with_references(paginated.get("results", []), refs)
@@ -58,7 +57,6 @@ async def get_reward(
 
     refs = {
         "country_id": ("countries", "country"),
-        "city_id": ("cities", "city"),
     }
 
     await ReferenceService.enrich_item_with_references(result, refs)
@@ -74,7 +72,6 @@ async def create_reward(
                         '{"incentive_type": "text",'
                         '"issued_by": "text",'
                         '"country_id": 1,'
-                        '"city_id": 1,'
                         '"date": "2022-01-01",'
                         '"additional_info": "text"}'
         ),
@@ -108,7 +105,6 @@ async def create_reward(
 
     await ReferenceService.validate_reference_ids({
         "countries": reward_data.country_id,
-        "cities": reward_data.city_id,
     })
 
     try:
@@ -144,7 +140,6 @@ async def update_reward(
     update_data = reward.model_dump(exclude_unset=True)
     await ReferenceService.validate_reference_ids({
         "countries": update_data.get("country_id"),
-        "cities": update_data.get("city_id"),
     })
 
     service = ProfileService(db, model=Reward, user=user)

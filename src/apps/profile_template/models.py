@@ -58,7 +58,6 @@ class Reward(BaseAbstractModel):
     issued_by = Column(String(255), nullable=True)
     date = Column(Date, nullable=True)
     country_id = Column(Integer, nullable=True)
-    city_id = Column(Integer, nullable=True)
     additional_info = Column(String(255), nullable=True)
 
 
