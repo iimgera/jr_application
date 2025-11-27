@@ -16,7 +16,7 @@ class RelativeBase(BaseModel):
 
 class RelativeResponse(RelativeBase):
     uuid: str
-    # gender: Optional[dict] = None
+    gender: Optional[str] = None
     citizenship: Optional[dict] = None
     employment_type: Optional[dict] = None
     relationship_type: Optional[dict] = None
@@ -24,7 +24,7 @@ class RelativeResponse(RelativeBase):
 
 class RelativeCreate(RelativeBase):
     citizenship_id: int
-    # gender_id: int
+    gender: str
     employment_type_id: int
     relationship_type_id: int
     pin: str
@@ -37,7 +37,7 @@ class RelativeCreate(RelativeBase):
 
 class RelativeUpdate(RelativeBase):
     citizenship_id: Optional[int] = None
-    # gender_id: Optional[int] = None
+    gender: Optional[str] = None
     employment_type_id: Optional[int] = None
     relationship_type_id: Optional[int] = None
     pin: Optional[str] = None

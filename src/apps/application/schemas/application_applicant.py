@@ -11,7 +11,7 @@ class ApplicationApplicantBaseSchema(BaseModel):
     full_name: str
     birth_date: date
     email: str
-    gender_id: int
+    gender: str
     phone: str
     registered_address: str
     actual_address: str

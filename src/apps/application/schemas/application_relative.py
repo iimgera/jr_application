@@ -8,7 +8,7 @@ class ApplicationRelativeBaseSchema(BaseModel):
     second_name: str
     last_name: str
     full_name: str
-    gender_id: int
+    gender: str
     employment_type_id: int
     relationship_type_id: int
     additional_info: str
