@@ -18,17 +18,6 @@ from src.services.rbac import candidate_only
 router = APIRouter(tags=['Profile Certificates API'])
 
 
-def get_certificate_service(
-        db: AsyncSession = Depends(get_db),
-        user: dict = Depends(candidate_only)
-) -> ProfileService:
-    return ProfileService(
-        db=db,
-        model=Certificate,
-        user=user
-    )
-
-
 @router.get(
     "/public/certificates",
     response_model=PageSchema[CertificateResponse]
@@ -37,9 +26,10 @@ async def list_certificates(
         page: int = 1,
         limit: int = 20,
         search: str = None,
-        service: ProfileService = Depends(get_certificate_service),
+        user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db)
 ):
+    service = ProfileService(db, model=Certificate, user=user)
     query = await service.get_all(search=search, page=page, limit=limit)
     paginated = await PaginationService(db, query, page, limit).paginate()
 
@@ -59,8 +49,10 @@ async def list_certificates(
 )
 async def get_certificate(
         certificate_uuid: str,
-        service: ProfileService = Depends(get_certificate_service)
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db)
 ):
+    service = ProfileService(db, model=Certificate, user=user)
     certificate = await service.get_by_id(certificate_uuid, validate_owner=True)
     result = certificate.__dict__
 
@@ -88,7 +80,6 @@ async def create_certificate(
                         '"additional_info": "text"}'
         ),
         copy_of_certificate: Optional[UploadFile] = File(None),
-        service: ProfileService = Depends(get_certificate_service),
         user: dict = Depends(candidate_only),
         db: AsyncSession = Depends(get_db),
 ):
@@ -122,6 +113,7 @@ async def create_certificate(
     })
 
     try:
+        service = ProfileService(db, model=Certificate, user=user)
         certificate = await service.create_item(certificate_data)
 
         file_service = FileService(db, user.get("token"))
@@ -148,13 +140,15 @@ async def create_certificate(
 async def update_certificate(
         certificate_uuid: str,
         certificate: CertificateUpdate,
-        service: ProfileService = Depends(get_certificate_service)
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db)
 ):
     update_data = certificate.model_dump(exclude_unset=True)
     await ReferenceService.validate_reference_ids({
         "countries": update_data.get("country_id"),
         "cities": update_data.get("city_id"),
     })
+    service = ProfileService(db, model=Certificate, user=user)
     await service.update_item(certificate_uuid, certificate)
     return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "ok"})
 
@@ -162,7 +156,9 @@ async def update_certificate(
 @router.delete("/public/certificates/{certificate_uuid}")
 async def delete_certificate(
         certificate_uuid: str,
-        service: ProfileService = Depends(get_certificate_service)
+        user: dict = Depends(candidate_only),
+        db: AsyncSession = Depends(get_db)
 ):
+    service = ProfileService(db, model=Certificate, user=user)
     await service.soft_delete(certificate_uuid)
     return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "Certificate deleted successfully"})
