@@ -139,7 +139,7 @@ async def create_academic_degree(
         raise
 
 
-@router.patch("/public/academic_degrees/{academic_degree_uuid}", response_model=AcademicDegreeResponse)
+@router.patch("/public/academic_degrees/{academic_degree_uuid}")
 async def update_academic_degree(
         academic_degree_uuid: str,
         academic_degree: AcademicDegreeUpdate,
@@ -154,7 +154,8 @@ async def update_academic_degree(
     })
 
     service = ProfileService(db, model=AcademicDegree, user=user)
-    return await service.update_item(academic_degree_uuid, academic_degree)
+    await service.update_item(academic_degree_uuid, academic_degree)
+    return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "ok"})
 
 
 @router.delete("/public/academic_degrees/{academic_degree_uuid}")

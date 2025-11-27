@@ -151,7 +151,7 @@ async def update_work_activity(
 
     service = ProfileService(db, model=WorkActivity, user=user)
     await service.update_item(uuid, work_activity)
-    return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "WorkActivity updated"})
+    return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "ok"})
 
 
 @router.delete("/public/work_activities/{uuid}")

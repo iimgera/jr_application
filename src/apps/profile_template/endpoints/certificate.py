@@ -144,7 +144,7 @@ async def create_certificate(
         raise
 
 
-@router.patch("/public/certificates/{certificate_uuid}", response_model=CertificateResponse)
+@router.patch("/public/certificates/{certificate_uuid}")
 async def update_certificate(
         certificate_uuid: str,
         certificate: CertificateUpdate,
@@ -155,7 +155,8 @@ async def update_certificate(
         "countries": update_data.get("country_id"),
         "cities": update_data.get("city_id"),
     })
-    return await service.update_item(certificate_uuid, certificate)
+    await service.update_item(certificate_uuid, certificate)
+    return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "ok"})
 
 
 @router.delete("/public/certificates/{certificate_uuid}")

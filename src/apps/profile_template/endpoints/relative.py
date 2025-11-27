@@ -124,7 +124,7 @@ async def create_relative(
         raise
 
 
-@router.patch("/public/relatives/{relative_uuid}", response_model=RelativeResponse)
+@router.patch("/public/relatives/{relative_uuid}")
 async def update_relative(
     relative_uuid: str,
     relative: RelativeUpdate,
@@ -141,7 +141,8 @@ async def update_relative(
         "relationship_types": update_data.get("relationship_type_id"),
     })
 
-    return await service.update_item(relative_uuid, relative)
+    await service.update_item(relative_uuid, relative)
+    return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "ok"})
 
 
 @router.delete("/public/relatives/{relative_uuid}")

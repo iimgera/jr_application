@@ -151,7 +151,7 @@ async def create_education(
         raise
 
 
-@router.patch("/public/educations/{education_uuid}", response_model=EducationResponse)
+@router.patch("/public/educations/{education_uuid}")
 async def update_education(
         education_uuid: str,
         education: EducationUpdate,
@@ -170,7 +170,8 @@ async def update_education(
         "cities": update_data.get("city_id"),
     })
 
-    return await service.update_item(education_uuid, education)
+    await service.update_item(education_uuid, education)
+    return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "ok"})
 
 
 @router.delete("/public/educations/{education_uuid}")

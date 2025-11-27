@@ -130,7 +130,7 @@ async def create_reward(
         raise
 
 
-@router.patch("/public/rewards/{reward_uuid}", response_model=RewardResponse)
+@router.patch("/public/rewards/{reward_uuid}")
 async def update_reward(
         reward_uuid: str,
         reward: RewardUpdate,
@@ -143,7 +143,8 @@ async def update_reward(
     })
 
     service = ProfileService(db, model=Reward, user=user)
-    return await service.update_item(reward_uuid, reward)
+    await service.update_item(reward_uuid, reward)
+    return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "ok"})
 
 
 @router.delete("/public/rewards/{reward_uuid}")

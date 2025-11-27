@@ -99,11 +99,7 @@ async def create_property(
         raise
 
 
-@router.patch(
-    "/public/property/{property_uuid}",
-    response_model=PropertyResponse,
-    status_code=status.HTTP_200_OK,
-)
+@router.patch("/public/property/{property_uuid}")
 async def update_property(
     property_uuid: str,
     property_update: PropertyUpdate,
@@ -116,7 +112,8 @@ async def update_property(
     })
 
     service = ProfileService(db, model=Property, user=user)
-    return await service.update_item(property_uuid, property_update)
+    await service.update_item(property_uuid, property_update)
+    return JSONResponse(status_code=status.HTTP_200_OK, content={"message": "ok"})
 
 @router.delete(
     "/public/property/{property_uuid}",
