@@ -186,7 +186,6 @@ class ApplicationReward(BaseAbstractModel):
     issued_by = Column(String(255), nullable=True)
     date = Column(DateTime(timezone=True), nullable=True)
     country_id = Column(Integer, nullable=True)  # FK to ref_app
-    city_id = Column(Integer, nullable=True)  # FK to ref_app
     additional_info = Column(String(255), nullable=True)
 
     application = relationship("Application", back_populates="reward")
