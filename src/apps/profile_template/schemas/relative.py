@@ -22,6 +22,7 @@ class RelativeResponse(RelativeBase):
     citizenship: Optional[dict] = None
     employment_type: Optional[dict] = None
     relationship_type: Optional[dict] = None
+    birth_date: Optional[date] = None
 
 
 class RelativeCreate(RelativeBase):
