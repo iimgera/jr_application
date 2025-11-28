@@ -1,3 +1,5 @@
+from datetime import date
+
 from pydantic import BaseModel
 from typing import Optional
 
@@ -32,6 +34,7 @@ class RelativeCreate(RelativeBase):
     second_name: str
     last_name: str
     full_name: str
+    birth_date: date
     additional_info: Optional[str] = None
 
 
@@ -45,4 +48,5 @@ class RelativeUpdate(RelativeBase):
     second_name: Optional[str] = None
     last_name: Optional[str] = None
     full_name: Optional[str] = None
+    birth_date: Optional[date] = None
     additional_info: Optional[str] = None
