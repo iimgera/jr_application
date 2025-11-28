@@ -87,33 +87,14 @@ async def create_certificate(
         return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"message": "Data is required"})
 
     try:
-        parsed_data = json.loads(data)
-    except json.JSONDecodeError as e:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Invalid JSON format: {str(e)}"
-        )
 
-    try:
-        certificate_data = CertificateCreate(**parsed_data)
-    except ValidationError as e:
-        errors = []
-        for err in e.errors():
-            loc = err.get("loc", ())
-            field = loc[0] if loc else "unknown"
-            errors.append({"field": field, "message": err.get("msg", "")})
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail={"errors": errors}
-        )
+        service = ProfileService(db=db, model=Certificate, user=user)
+        certificate_data = CertificateCreate(**json.loads(data))
+        await ReferenceService.validate_reference_ids({
+            "countries": certificate_data.country_id,
+            "cities": certificate_data.city_id,
+        })
 
-    await ReferenceService.validate_reference_ids({
-        "countries": certificate_data.country_id,
-        "cities": certificate_data.city_id,
-    })
-
-    try:
-        service = ProfileService(db, model=Certificate, user=user)
         certificate = await service.create_item(certificate_data)
 
         file_service = FileService(db, user.get("token"))

@@ -83,33 +83,15 @@ async def create_reward(
         return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"message": "Data is required"})
 
     try:
-        parsed_data = json.loads(data)
-    except json.JSONDecodeError as e:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Invalid JSON format: {str(e)}"
-        )
+        service = ProfileService(db=db, model=Reward, user=user)
+        reward_data = RewardCreate(**json.loads(data))
 
-    try:
-        reward_data = RewardCreate(**parsed_data)
-    except ValidationError as e:
-        errors = []
-        for err in e.errors():
-            loc = err.get("loc", ())
-            field = loc[0] if loc else "unknown"
-            errors.append({"field": field, "message": err.get("msg", "")})
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail={"errors": errors}
-        )
+        await ReferenceService.validate_reference_ids({
+            "countries": reward_data.country_id,
+        })
 
-    await ReferenceService.validate_reference_ids({
-        "countries": reward_data.country_id,
-    })
-
-    try:
-        service = ProfileService(db, model=Reward, user=user)
         reward = await service.create_item(reward_data)
+
         file_service = FileService(db, user.get("token"))
         if copy_of_reward:
             await file_service.save_attachment(

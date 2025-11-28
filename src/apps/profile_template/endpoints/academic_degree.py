@@ -89,34 +89,15 @@ async def create_academic_degree(
         return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"message": "Data is required"})
 
     try:
-        parsed_data = json.loads(data)
-    except json.JSONDecodeError as e:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Invalid JSON format: {str(e)}"
-        )
+        service = ProfileService(db=db, model=AcademicDegree, user=user)
+        academic_degree_data = AcademicDegreeCreate(**json.loads(data))
 
-    try:
-        academic_degree_data = AcademicDegreeCreate(**parsed_data)
-    except ValidationError as e:
-        errors = []
-        for err in e.errors():
-            loc = err.get("loc", ())
-            field = loc[0] if loc else "unknown"
-            errors.append({"field": field, "message": err.get("msg", "")})
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail={"errors": errors}
-        )
+        await ReferenceService.validate_reference_ids({
+            "qualification_degrees": academic_degree_data.qualification_degree_id,
+            "countries": academic_degree_data.country_id,
+            "cities": academic_degree_data.city_id,
+        })
 
-    await ReferenceService.validate_reference_ids({
-        "qualification_degrees": academic_degree_data.qualification_degree_id,
-        "countries": academic_degree_data.country_id,
-        "cities": academic_degree_data.city_id,
-    })
-
-    try:
-        service = ProfileService(db, model=AcademicDegree, user=user)
         academic_degree = await service.create_item(academic_degree_data)
 
         file_service = FileService(db, user.get("token"))
