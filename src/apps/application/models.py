@@ -1,5 +1,5 @@
 import enum
-from sqlalchemy import Column, DateTime, String, Boolean, Enum, Integer, JSON, ForeignKey, Text, UniqueConstraint
+from sqlalchemy import Column, DateTime, String, Boolean, Enum, Integer, JSON, ForeignKey, Text, UniqueConstraint, Date
 from datetime import datetime
 import uuid
 from sqlalchemy.dialects.postgresql import JSONB
@@ -140,8 +140,8 @@ class ApplicationEducation(BaseAbstractModel):
     degree_id = Column(Integer, nullable=True)  # FK to ref_app
     country_id = Column(Integer, nullable=True)  # FK to ref_app
     city_id = Column(Integer, nullable=True)  # FK to ref_app
-    start_date = Column(DateTime(timezone=True), nullable=True)
-    end_date = Column(DateTime(timezone=True), nullable=True)
+    start_date = Column(Date, nullable=True)
+    end_date = Column(Date, nullable=True)
     additional_info = Column(String(255), nullable=True)
 
     application = relationship("Application", back_populates="education")
@@ -154,8 +154,8 @@ class ApplicationWorkActivity(BaseAbstractModel):
     application_uuid = Column(String(255), ForeignKey("application.uuid"), nullable=False)
     organization_name = Column(String(255), nullable=True)
     position_id = Column(Integer, nullable=False)  # FK to ref_app
-    start_date = Column(DateTime(timezone=True), nullable=True)  # от себя добавил
-    end_date = Column(DateTime(timezone=True), nullable=True)  # от себя добавил
+    start_date = Column(Date, nullable=True)
+    end_date = Column(Date, nullable=True)
     actual_work = Column(Boolean, nullable=True)
 
     application = relationship("Application", back_populates="work_activity")
@@ -168,8 +168,8 @@ class ApplicationCertificate(BaseAbstractModel):
     application_uuid = Column(String(255), ForeignKey("application.uuid"), nullable=False)
     topic = Column(String(255), nullable=True)
     issued_by = Column(String(255), nullable=True)
-    start_date = Column(DateTime(timezone=True), nullable=True)
-    end_date = Column(DateTime(timezone=True), nullable=True)
+    start_date = Column(Date, nullable=True)
+    end_date = Column(Date, nullable=True)
     country_id = Column(Integer, nullable=True)  # FK to ref_app
     city_id = Column(Integer, nullable=True)  # FK to ref_app
     additional_info = Column(String(255), nullable=True)
